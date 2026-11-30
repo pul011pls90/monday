@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   {% if THEME_AUTO %}<script>(function(){var d=document.documentElement,m=window.matchMedia&&matchMedia("(prefers-color-scheme: dark)");function f(){if(d.hasAttribute("data-theme-auto"))d.setAttribute("data-theme",m&&m.matches?"dark":"light")}f();m&&m.addEventListener&&m.addEventListener("change",f)})();</script>{% endif %}
   <script>(function(){try{var a=parseInt(localStorage.getItem("monday_shell_alpha"),10);if(a>=60&&a<=100){document.documentElement.style.setProperty("--shell-alpha",String(a));}}catch(_){}})();</script>
+  {# smooth navigation: browsers with cross-document View Transitions animate by themselves, the rest get a gentle fade-in (css/transitions.css) #}
+  <script>(function(){document.documentElement.classList.add("CSSViewTransitionRule" in window?"nav-vt":"nav-fallback")})();</script>
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Monday{% endblock %} · Monday</title>
@@ -20,6 +22,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/tokens.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/monday.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/brand.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/transitions.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" sizes="any">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon-32.png') }}" type="image/png" sizes="32x32">
@@ -81,6 +84,7 @@
   <script defer src="{{ url_for('static', filename='js/date-picker.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/deploy-safety.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/nav.js') }}"></script>
   {% if current_user.is_authenticated and current_user.role in ('admin', 'sales_manager', 'supervisor') %}
   <script defer src="{{ url_for('static', filename='js/components/drawer.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/components/combobox.js') }}"></script>

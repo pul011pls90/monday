@@ -127,6 +127,8 @@
       </div>
     {% endif %}
   </nav>
+  {# the side menu keeps its scroll position from page to page (saved by js/nav.js): restored before the first paint #}
+  <script>(function(){try{var r=document.querySelector(".rail"),v=sessionStorage.getItem("monday_nav:"+(document.body.dataset.userId||"anon")+":rail");if(r&&v){v=v.split(",");r.scrollTop=+v[0]||0;r.scrollLeft=+v[1]||0}}catch(_){}})();</script>
 
   {# Phones: the bottom bar keeps five main sections; the rest live in this side menu (☰ in the top bar). #}
   {% set extras = items|rejectattr(0, 'in', primary)|list %}
