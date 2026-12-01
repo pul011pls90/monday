@@ -66,7 +66,6 @@ def _make_app(tmp_path, *, public_enabled: bool = True, csrf_enabled: bool = Fal
 def test_landing_csp_static_audit_and_auth_redirects(tmp_path):
     inline_handler_re = re.compile(r"\bon(?:click|change|input|submit|load|keydown|keyup|focus|blur)=", re.I)
     for rel in (
-        "monday/templates/index.html",
         "monday/templates/public/landing.html",
         "monday/templates/public/_base.html",
         "monday/templates/public/_stats_strip.html",
@@ -129,14 +128,12 @@ def test_landing_csp_static_audit_and_auth_redirects(tmp_path):
         assert resp.status_code == 200, f"{pub_url} returned {resp.status_code}"
         body_txt = resp.data.decode("utf-8")
         if pub_url not in ("/login", "/register"):
-            expected_footer = "ma-footer" if pub_url == "/" else "mp-footer"
-            assert expected_footer in body_txt, f"Missing unified footer on {pub_url}"
+            assert "mp-footer" in body_txt, f"Missing unified black footer on {pub_url}"
             # When SELF_STUDY_SIGNUP_ENABLED is False (default), public pages must not link to /register
             assert 'href="/register"' not in body_txt, f"Unexpected /register link on {pub_url} when signup flag is off"
 
     # Public & updated templates must contain zero inline style="" attributes (strict CSP)
     for tpl_rel in (
-        "monday/templates/index.html",
         "monday/templates/public/landing.html",
         "monday/templates/public/_base.html",
         "monday/templates/public/contact.html",
@@ -152,28 +149,17 @@ def test_landing_csp_static_audit_and_auth_redirects(tmp_path):
         page_html = anon.get(check_url).data.decode("utf-8")
         for forbidden_price in ("$8/мес", "$8 / мес", "$8 в месяц", "8$/мес"):
             assert forbidden_price not in page_html, f"Legacy monthly phrasing {forbidden_price!r} found on {check_url}"
-        if check_url == "/":
-            for contact_piece in (
-                "https://wa.me/996700677803",
-                "https://t.me/+996700677803",
-                "https://instagram.com/monday_edc",
-                "ул. Токтогула, 77",
-                "+996 700 677 803",
-                "+996 555 677 803",
-            ):
-                assert contact_piece in page_html, f"Missing synced contact {contact_piece!r} on {check_url}"
-        else:
-            # Real contacts with inline SVG icons present in shared black footer on every subpage
-            for contact_piece in (
-                "https://wa.me/996700677803",
-                "https://wa.me/996555677803",
-                "https://t.me/+996700677803",
-                "https://t.me/+996555677803",
-                "https://instagram.com/monday_edc",
-                "mailto:temirlanmanasev@gmail.com",
-                "ул. Токтогула, 77",
-            ):
-                assert contact_piece in page_html, f"Missing synced contact {contact_piece!r} on {check_url}"
+        # Real contacts with inline SVG icons present in shared black footer on every public & legal page
+        for contact_piece in (
+            "https://wa.me/996700677803",
+            "https://wa.me/996555677803",
+            "https://t.me/+996700677803",
+            "https://t.me/+996555677803",
+            "https://instagram.com/monday_edc",
+            "mailto:temirlanmanasev@gmail.com",
+            "ул. Токтогула, 77",
+        ):
+            assert contact_piece in page_html, f"Missing synced contact {contact_piece!r} on {check_url}"
 
     assert "Доступ навсегда — $8" in anon.get("/question-bank").data.decode("utf-8")
     pricing_html = anon.get("/pricing").data.decode("utf-8")
@@ -188,27 +174,87 @@ def test_landing_csp_static_audit_and_auth_redirects(tmp_path):
     assert r.status_code == 200
     html = r.data.decode("utf-8")
     for expected in (
-        "<strong>300+</strong>",
-        "активных учеников",
-        "Готовься системно.",
-        "Поступай уверенно",
-        "Выбрать программу",
-        "Как устроена платформа",
-        "ma-orbit",
-        "ma-photo-card",
-        "ma-3d--phone",
-        "MN—01",
-        "MN—02",
-        "MN—03",
-        "MN—04",
-        "Доступ навсегда ($8)",
+        "ОРТ · SAT · ЕГЭ · ЕНТ · ОГЭ · Школьная математика",
+        "Персональный тренажёр по",
+        "математике и экзаменам",
+        "Готовься к ОРТ, SAT, ЕГЭ, ЕНТ и школьной математике в одном месте.",
+        "Я ученик",
+        "Я преподаватель или родитель",
+        "mp-fan",
+        "Закрасьте 1/2 фигуры",
+        "(x + 2)(x + 1) = x² + [ ] + 2",
+        "f(x) = x² − 4x + 5",
+        "6–8–10 → S = ?",
+        "sin(x) = cos(x)",
+        "ОРТ / SAT прогноз баллов",
+        'data-exam="ort"',
+        'data-exam="ent"',
+        'data-exam="ege"',
+        'data-exam="oge"',
+        'data-exam="sat"',
+        'data-exam="csca"',
+        'data-exam="olymp"',
+        'data-exam="calc1"',
+        "Интерактивный тренажёр, а не просто ответы",
+        "Как устроена подготовка в Monday",
+        "Банк вопросов с фильтрами",
+        "Тренировочные сессии",
+        "Сборники и пробные тесты",
+        "Справочник и шпаргалки формул",
+        'data-demo-tab="bank"',
+        'data-demo-tab="session"',
+        'data-demo-tab="tests"',
+        'data-demo-tab="formulas"',
+        "Показать задачу",
+        "Запустить мини-сессию",
+        "Интерактивные значения углов",
+        "ОРТ · Математика",
+        "Бланк ответов",
+        "Колонка А",
+        "Колонка Б",
+        "Пройти полный вариант ОРТ →",
+        "mp-sky__wave-top",
+        "mp-sky__stars",
+        "Desmos Graphing Calculator",
+        "Digital SAT · Module 1",
+        "Учись в любое время, с любого устройства",
+        "mp-aud-bg",
+        "mp-aud-3d--pi",
+        "mp-aud-3d--x2",
+        "mp-aud-3d--prism",
+        "mp-aud-3d--sum",
+        "mp-aud-3d--torus",
+        "Для учеников",
+        "Для преподавателей и родителей",
+        "1. Диагностика уровня",
+        "2. Интерактивная практика",
+        "3. Контроль прогресса с преподавателем",
+        "data-cta-reveal",
+        "mp-cta-sky",
+        "Начни подготовку с Monday сегодня",
+        "mp-btn--soft mp-btn--wide",
+        "Начать бесплатно",
+        "mp-wave__layers",
+        "mp-wave-geom",
         "https://instagram.com/monday_edc",
-        "ул. Токтогула, 77",
-        "&copy; 2026 Monday Academy",
-        "static/js/landing-v2.js",
+        "mailto:temirlanmanasev@gmail.com",
+        "© 2026 Monday Academy",
+        "static/js/landing.js",
     ):
         assert expected in html, f"Missing expected copy on /: {expected}"
 
+    # Verify removed clutter: no center header nav links, no hero account/status lines, no 4-box metrics, no secondary tabs, no rectangular wave cards
+    assert 'class="mp-nav"' not in html
+    assert "У меня уже есть аккаунт" not in html
+    assert "Открытый доступ без подписки" not in html
+    assert 'class="mp-metrics"' not in html
+    assert 'data-mode-panel="exam"' not in html
+    assert 'class="mp-wave-card' not in html
+    assert "data-math-bg" not in html
+    assert "data-route-gutter" not in html
+    assert "static/js/dot-engine.js" not in html
+    assert "data-strip-scroll" not in html
+    assert "зад.</span>" not in html
     assert anon.get("/api/public/hero-question").status_code == 404
 
     # Existing auth routing rules stay intact for logged-in users
@@ -521,25 +567,272 @@ def test_playwright_landing_interactive_challenge_and_csp(tmp_path):
             )
 
             page.goto(f"{base_url}/", wait_until="networkidle")
-            assert page.locator("#ma-hero-h1").is_visible()
-            assert page.locator(".ma-orbit").is_visible()
-            assert page.locator(".ma-footer").is_visible()
+            assert page.locator(".mp-hero h1").is_visible()
+            assert page.locator(".mp-fan").is_visible()
+            assert page.locator("[data-math-bg]").count() == 0
+            assert page.locator("[data-route-gutter]").count() == 0
+            assert page.locator("[data-dot-canvas]").count() == 0
 
-            # Verify 70/20/10 White (#FFFFFF) canvas and zero horizontal overflow at 1440px, 1024px, and 390px
-            hero_bg = page.locator(".ma-hero").evaluate("el => getComputedStyle(el).backgroundColor")
-            assert hero_bg == "rgb(255, 255, 255)"
-            for vw, vh in ((1440, 900), (1024, 900), (390, 844)):
+            # Verify White (#FFFFFF) canvas, Soft Light Blue hero pill, and strictly black (#000000) footer
+            body_bg = page.locator("body.pub-body").evaluate("el => getComputedStyle(el).backgroundColor")
+            assert body_bg == "rgb(255, 255, 255)"
+            pill_bg = page.locator(".mp-hero__pill").first.evaluate("el => getComputedStyle(el).backgroundColor")
+            assert pill_bg == "rgb(238, 244, 255)"
+            footer_bg = page.locator(".mp-footer").evaluate("el => getComputedStyle(el).backgroundColor")
+            assert footer_bg == "rgb(0, 0, 0)"
+
+            # Verify footer contact icons are uniform 18x18 aligned on the exact same vertical axis with stacked non-wrapping phone numbers
+            footer_align = page.evaluate("""() => {
+                const icons = Array.from(document.querySelectorAll('.mp-footer__contacts .mp-footer__icon'));
+                const rects = icons.map(el => el.getBoundingClientRect());
+                const phoneLinks = Array.from(document.querySelectorAll('.mp-footer__phones a'));
+                const phoneHeights = phoneLinks.map(el => Math.round(el.getBoundingClientRect().height));
+                const lefts = rects.map(r => Math.round(r.left));
+                const widths = rects.map(r => Math.round(r.width));
+                const heights = rects.map(r => Math.round(r.height));
+                const hasTrailingSlash = document.querySelectorAll('.mp-footer__sep').length > 0;
+                return { count: icons.length, lefts, widths, heights, phoneCount: phoneLinks.length, phoneHeights, hasTrailingSlash };
+            }""")
+            assert footer_align["count"] == 5, footer_align
+            assert len(set(footer_align["lefts"])) == 1, f"Footer icons not aligned vertically: {footer_align}"
+            assert all(w == 18 and h == 18 for w, h in zip(footer_align["widths"], footer_align["heights"])), footer_align
+            assert footer_align["phoneCount"] == 4 and all(h <= 24 for h in footer_align["phoneHeights"]), footer_align
+            assert not footer_align["hasTrailingSlash"], footer_align
+
+            # Verify navbar buttons share exact matching heights & vertical centers at 1440px
+            nav_align = page.evaluate("""() => {
+                const els = Array.from(document.querySelectorAll('.mp-header__actions .mp-icon-btn, .mp-header__actions .mp-pill'));
+                return els.map(el => {
+                    const r = el.getBoundingClientRect();
+                    return { h: Math.round(r.height), cy: Math.round(r.top + r.height / 2) };
+                });
+            }""")
+            assert len(nav_align) == 3, nav_align
+            assert all(item["h"] == 38 for item in nav_align), nav_align
+            assert max(i["cy"] for i in nav_align) - min(i["cy"] for i in nav_align) <= 1, nav_align
+
+            # Verify each exam badge in the infinite marquee has its own distinct assigned color
+            expected_badge_colors = {
+                "ort": "rgb(31, 79, 224)",     # #1F4FE0 Monday Blue
+                "ent": "rgb(13, 148, 136)",    # #0D9488 Emerald Teal
+                "ege": "rgb(220, 38, 38)",     # #DC2626 Coral Crimson
+                "oge": "rgb(217, 119, 6)",     # #D97706 Warm Amber
+                "sat": "rgb(79, 70, 229)",     # #4F46E5 Deep Indigo
+                "csca": "rgb(2, 132, 199)",    # #0284C7 Vivid Sky
+                "olymp": "rgb(124, 58, 237)",  # #7C3AED Royal Violet
+                "calc1": "rgb(219, 39, 119)",  # #DB2777 Berry Rose
+            }
+            actual_colors = page.evaluate("""() => {
+                const res = {};
+                document.querySelectorAll('.mp-marquee__group:first-child .mp-strip__item[data-exam]').forEach(el => {
+                    const key = el.getAttribute('data-exam');
+                    const badge = el.querySelector('.mp-strip__badge');
+                    res[key] = badge ? getComputedStyle(badge).backgroundColor : '';
+                });
+                return res;
+            }""")
+            assert actual_colors == expected_badge_colors, f"Marquee badge colors mismatch: {actual_colors}"
+            assert len(set(actual_colors.values())) == 8
+
+            # Verify zero horizontal overflow, borderless transparent sticky header, centered hero H1, and non-clipped sky-band cards at 1440px, 1280px, 1024px, and 390px viewports
+            assert page.locator(".mp-header__pill").count() == 0
+            hdr_top = page.evaluate("""() => {
+                const h = document.querySelector('[data-site-header]');
+                const inner = document.querySelector('.mp-header__inner');
+                const hs = getComputedStyle(h);
+                const is = getComputedStyle(inner);
+                return {
+                    pos: hs.position,
+                    bg: hs.backgroundColor,
+                    hasScrolled: h.classList.contains('is-scrolled'),
+                    innerRadius: is.borderRadius,
+                    innerBorder: is.borderTopWidth,
+                    innerShadow: is.boxShadow,
+                };
+            }""")
+            assert hdr_top["pos"] == "sticky", hdr_top
+            assert hdr_top["bg"] == "rgba(0, 0, 0, 0)" and not hdr_top["hasScrolled"], hdr_top
+            assert hdr_top["innerRadius"] == "0px" and hdr_top["innerBorder"] == "0px" and hdr_top["innerShadow"] == "none", hdr_top
+
+            for vw, vh in ((1440, 900), (1280, 840), (1024, 900), (390, 844)):
                 page.set_viewport_size({"width": vw, "height": vh})
-                page.wait_for_timeout(80)
-                ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
-                assert ov["sw"] <= ov["iw"] + 1, f"Overflow on / at {vw}px: {ov}"
+                page.wait_for_timeout(100)
+                metrics = page.evaluate(
+                    "() => {"
+                    "  const r = document.querySelector('.mp-hero h1').getBoundingClientRect();"
+                    "  const satFoot = document.querySelector('.mp-sat-card__foot').getBoundingClientRect();"
+                    "  const navInner = document.querySelector('.mp-header__inner').getBoundingClientRect();"
+                    "  const audBg = document.querySelector('.mp-aud-bg');"
+                    "  return {"
+                    "    scrollW: document.documentElement.scrollWidth,"
+                    "    innerW: window.innerWidth,"
+                    "    h1Left: r.left,"
+                    "    h1Right: r.right,"
+                    "    h1Center: r.left + r.width / 2,"
+                    "    satLeft: satFoot.left,"
+                    "    satRight: satFoot.right,"
+                    "    navH: Math.round(navInner.height),"
+                    "    audBgDisplay: audBg ? getComputedStyle(audBg).display : ''"
+                    "  };"
+                    "}"
+                )
+                assert metrics["scrollW"] <= metrics["innerW"] + 1, f"Horizontal overflow at {vw}px: {metrics}"
+                assert metrics["h1Left"] >= 0 and metrics["h1Right"] <= metrics["innerW"] + 1, f"H1 clipped at {vw}px: {metrics}"
+                assert abs(metrics["h1Center"] - metrics["innerW"] / 2) <= 24, f"H1 not centered at {vw}px: {metrics}"
+                assert metrics["satLeft"] >= 0 and metrics["satRight"] <= metrics["innerW"] + 1, f"Mastery badge clipped at {vw}px: {metrics}"
+                assert metrics["navH"] <= 72, f"Borderless navbar wrapped at {vw}px: {metrics}"
+                if vw <= 1200:
+                    assert metrics["audBgDisplay"] == "none", f"3D margin shapes must hide at {vw}px"
+                else:
+                    assert metrics["audBgDisplay"] != "none", f"3D margin shapes should show at {vw}px"
 
             # Mobile 390px: verify burger toggle opens and closes cleanly
             page.set_viewport_size({"width": 390, "height": 844})
-            page.locator("[data-ma-burger]").click()
-            page.locator("#ma-mobile-drawer").wait_for(state="visible", timeout=3000)
+            page.locator("[data-nav-toggle]").click()
+            page.locator("[data-nav-panel]").wait_for(state="visible", timeout=3000)
             page.keyboard.press("Escape")
-            page.locator("#ma-mobile-drawer").wait_for(state="hidden", timeout=3000)
+            page.locator("[data-nav-panel]").wait_for(state="hidden", timeout=3000)
+
+            # Verify scroll activates progressive frosted-blur glass header (.is-scrolled)
+            page.set_viewport_size({"width": 1440, "height": 900})
+            page.evaluate("window.scrollTo(0, 120)")
+            page.wait_for_function(
+                "() => {"
+                "  const h = document.querySelector('[data-site-header]');"
+                "  return h && h.classList.contains('is-scrolled') && getComputedStyle(h).backgroundColor === 'rgba(255, 255, 255, 0.8)';"
+                "}"
+            )
+            page.evaluate("window.scrollTo(0, 0)")
+
+            # Verify Jet-Black Starry Night .mp-sky band (shallow wave, 15 stars, crisp white Desmos/SAT cards) and 3D margin shapes at 1440px
+            page.set_viewport_size({"width": 1440, "height": 900})
+            sky_checks = page.evaluate("""() => {
+                const sky = document.querySelector('.mp-sky');
+                const skyH = document.querySelector('.mp-sky__h');
+                const wave = document.querySelector('.mp-sky__wave-top');
+                const desmos = document.querySelector('.mp-desmos-card');
+                const sat = document.querySelector('.mp-sat-card');
+                const stars = document.querySelectorAll('.mp-sky__stars .mp-star').length;
+                const shapes3d = document.querySelectorAll('.mp-aud-bg .mp-aud-3d').length;
+                const sparkles = document.querySelectorAll('.mp-aud-bg .mp-aud-spark').length;
+                const audCards = Array.from(document.querySelectorAll('.mp-aud__card, .mp-loop__step')).map(el => el.getBoundingClientRect());
+                const shapeRects = Array.from(document.querySelectorAll('.mp-aud-bg .mp-aud-3d')).map(el => el.getBoundingClientRect());
+                let overlaps = 0;
+                for (const sr of shapeRects) {
+                    for (const cr of audCards) {
+                        const horiz = sr.right > cr.left + 2 && sr.left < cr.right - 2;
+                        const vert = sr.bottom > cr.top + 2 && sr.top < cr.bottom - 2;
+                        if (horiz && vert) overlaps++;
+                    }
+                }
+                return {
+                    skyBgImg: getComputedStyle(sky).backgroundImage,
+                    skyHColor: getComputedStyle(skyH).color,
+                    waveH: Math.round(wave.getBoundingClientRect().height),
+                    desmosBg: getComputedStyle(desmos).backgroundColor,
+                    satBg: getComputedStyle(sat).backgroundColor,
+                    stars,
+                    shapes3d,
+                    sparkles,
+                    overlaps,
+                };
+            }""")
+            assert "rgb(7, 10, 18)" in sky_checks["skyBgImg"] and "rgb(0, 0, 0)" in sky_checks["skyBgImg"], sky_checks
+            assert sky_checks["skyHColor"] == "rgb(255, 255, 255)", sky_checks
+            assert sky_checks["waveH"] <= 46, sky_checks
+            assert sky_checks["desmosBg"] == "rgb(255, 255, 255)" and sky_checks["satBg"] == "rgb(255, 255, 255)", sky_checks
+            assert sky_checks["stars"] >= 15, sky_checks
+            assert sky_checks["shapes3d"] == 5 and sky_checks["sparkles"] == 4, sky_checks
+            assert sky_checks["overlaps"] == 0, f"3D margin shapes overlapped audience cards: {sky_checks}"
+
+            page.set_viewport_size({"width": 1280, "height": 840})
+
+            # Interactive 4-Tab Sandbox: Tab 3 (ORT Mini-Test) is default active
+            ort = page.locator("[data-ort-minitest]")
+            assert ort.is_visible()
+            assert page.locator('button[role="tab"].mp-page-card').count() == 4
+            assert page.locator('[data-demo-tab="tests"]').get_attribute("aria-selected") == "true"
+
+            q0 = ort.locator('[data-ort-q="0"]')
+            q0.locator('[data-ort-bubble][aria-label="А"]').click()
+            q0.locator("[data-ort-explain]").wait_for(state="visible", timeout=5000)
+            assert "is-right" in (q0.locator('[data-ort-bubble][aria-label="А"]').get_attribute("class") or "")
+            q0.locator('[data-ort-next="1"]').click()
+
+            q1 = ort.locator('[data-ort-q="1"]')
+            q1.wait_for(state="visible", timeout=5000)
+            q1.locator('[data-ort-bubble][aria-label="В"]').click()
+            q1.locator("[data-ort-explain]").wait_for(state="visible", timeout=5000)
+            q1.locator('[data-ort-next="2"]').click()
+
+            q2 = ort.locator('[data-ort-q="2"]')
+            q2.wait_for(state="visible", timeout=5000)
+            q2.locator('[data-ort-bubble][aria-label="Б"]').click()
+            q2.locator("[data-ort-explain]").wait_for(state="visible", timeout=5000)
+            assert q2.locator('a:has-text("Пройти полный вариант ОРТ")').is_visible()
+
+            # Switch to Tab 1 (Question Bank with Filters): choose SAT + Геометрия + Средняя -> click Показать задачу -> answer -> see 2-step explanation
+            page.locator('[data-demo-tab="bank"]').click()
+            bank = page.locator("[data-bank-demo]")
+            bank.wait_for(state="visible", timeout=5000)
+            assert page.locator('[data-demo-tab="bank"]').get_attribute("aria-selected") == "true"
+            bank.locator('[data-bank-filter="exam"][data-value="SAT"]').click()
+            bank.locator('[data-bank-filter="topic"][data-value="geo"]').click()
+            bank.locator('[data-bank-filter="diff"][data-value="medium"]').click()
+            bank.locator("[data-bank-show]").click()
+            assert "SAT · Геометрия · Средняя" in (bank.locator("[data-bank-meta]").text_content() or "")
+            bank.locator('[data-bank-opt="1"]').click()
+            bank.locator("[data-bank-explain]").wait_for(state="visible", timeout=5000)
+            assert bank.locator("[data-bank-steps] li").count() == 2
+            assert bank.locator('a[href="/question-bank"]').is_visible()
+
+            # Switch to Tab 2 (Training Sessions): pick mode -> start 3-question drill -> finish -> see "Результат: 3 / 3"
+            page.locator('[data-demo-tab="session"]').click()
+            sess = page.locator("[data-session-demo]")
+            sess.wait_for(state="visible", timeout=5000)
+            sess.locator('[data-session-mode="mistakes"]').click()
+            sess.locator("[data-session-start]").click()
+            sess.locator("[data-session-drill]").wait_for(state="visible", timeout=5000)
+            for correct_idx in ("1", "0", "2"):
+                sess.locator(f'[data-drill-opt="{correct_idx}"]').click()
+                sess.locator("[data-drill-explain]").wait_for(state="visible", timeout=5000)
+                sess.locator("[data-drill-next]").click()
+            sess.locator("[data-session-summary]").wait_for(state="visible", timeout=5000)
+            assert "Результат: 3 / 3" in (sess.locator("[data-drill-score]").text_content() or "")
+
+            # Switch to Tab 4 (Formula Reference + Interactive Trig Angle Switcher)
+            page.locator('[data-demo-tab="formulas"]').click()
+            f_pane = page.locator("[data-formulas-demo]")
+            f_pane.wait_for(state="visible", timeout=5000)
+            f_pane.locator('[data-formula-cat="trig"]').click()
+            assert f_pane.locator('[data-formula-panel="trig"]').is_visible()
+            f_pane.locator('[data-trig-angle="90"]').click()
+            assert "не опр." in (f_pane.locator("[data-trig-tan]").text_content() or "")
+
+            # Pre-footer sun (~1.3x) & continuous rightward-drifting cloud bank reveal on scroll + soft light-blue CTA button color
+            cta_sec = page.locator("[data-cta-reveal]")
+            cta_sec.scroll_into_view_if_needed()
+            page.wait_for_function("() => document.querySelector('[data-cta-reveal]').classList.contains('is-revealed')")
+            cta_sky = page.evaluate("""() => {
+                const sun = document.querySelector('.mp-cta-sun-svg');
+                const sky = document.querySelector('.mp-cta-sky');
+                const backTrack = document.querySelector('.mp-cta-clouds__track--back');
+                const frontTrack = document.querySelector('.mp-cta-clouds__track--front');
+                return {
+                    sunW: sun ? Math.round(sun.getBoundingClientRect().width) : 0,
+                    skyOverflow: sky ? getComputedStyle(sky).overflow : '',
+                    backAnim: backTrack ? getComputedStyle(backTrack).animationName : '',
+                    frontAnim: frontTrack ? getComputedStyle(frontTrack).animationName : '',
+                    backSvgCount: backTrack ? backTrack.querySelectorAll('svg').length : 0,
+                    frontSvgCount: frontTrack ? frontTrack.querySelectorAll('svg').length : 0,
+                };
+            }""")
+            assert 88 <= cta_sky["sunW"] <= 116, cta_sky
+            assert cta_sky["skyOverflow"] == "hidden", cta_sky
+            assert cta_sky["backAnim"] == "mpCloudDriftRight" and cta_sky["frontAnim"] == "mpCloudDriftRight", cta_sky
+            assert cta_sky["backSvgCount"] == 2 and cta_sky["frontSvgCount"] == 2, cta_sky
+            cta_btn_bg = cta_sec.locator(".mp-btn--soft").evaluate("el => getComputedStyle(el).backgroundColor")
+            assert cta_btn_bg == "rgb(238, 244, 255)", f"Expected soft light-blue CTA button, got {cta_btn_bg}"
 
             # Check /exams/ort, /question-bank, /pricing, /contact, /faq, /terms, /privacy, /refund, /login, /register for zero CSP issues & zero horizontal overflow
             for route in ("/exams/ort", "/question-bank", "/pricing", "/contact", "/faq", "/terms", "/privacy", "/refund", "/login", "/register"):
@@ -554,7 +847,7 @@ def test_playwright_landing_interactive_challenge_and_csp(tmp_path):
             assert page.locator("#mp-exam-h").is_visible()
             assert page.locator("[data-dot-canvas]").is_visible()
 
-            # Verify /admin/preview?page=landing returns 200 OK
+            # Verify /admin/preview returns 200 OK and pins the borderless sticky header directly beneath .pub-preview-bar
             page.goto(f"{base_url}/login", wait_until="networkidle")
             page.fill('input[name="email"]', "adm_pw@monday.kg")
             page.fill('input[name="password"]', "StrongAdmin123!")
@@ -564,7 +857,16 @@ def test_playwright_landing_interactive_challenge_and_csp(tmp_path):
             resp_prev = page.goto(f"{base_url}/admin/preview?page=landing", wait_until="networkidle")
             assert resp_prev.status == 200
             assert page.locator(".pub-preview-bar").is_visible()
-            assert page.locator("#ma-hero-h1").is_visible()
+            page.evaluate("window.scrollTo(0, 260)")
+            page.wait_for_timeout(100)
+            prev_pos = page.evaluate("""() => {
+                const bar = document.querySelector('.pub-preview-bar').getBoundingClientRect();
+                const hdr = document.querySelector('[data-site-header]').getBoundingClientRect();
+                return { barBottom: Math.round(bar.bottom), hdrTop: Math.round(hdr.top) };
+            }""")
+            assert abs(prev_pos["hdrTop"] - prev_pos["barBottom"]) <= 2, f"Navbar overlapped admin preview bar: {prev_pos}"
+            assert page.locator(".mp-fan").is_visible()
+            assert page.locator('.mp-strip__item[data-exam="ent"]').first.is_visible()
 
             assert page.evaluate("window.__csp") == []
             assert page.evaluate("window.__errs") == []

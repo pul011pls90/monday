@@ -524,7 +524,6 @@ def test_every_question_serving_route_has_gating_decorator(tmp_path):
         "reports.request_delete",
         "reports.seen",
         "auth.parent_consent",
-        "public_site.welcome_landing",
     }
 
     registered = set(app.view_functions.keys())

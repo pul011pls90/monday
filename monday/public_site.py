@@ -547,7 +547,7 @@ def render_landing_page():
         "description": "Подготовка к экзаменам по математике (ОРТ, SAT, ЕНТ, ЕГЭ, ОГЭ, CSCA) и банк вопросов для самостоятельной подготовки.",
     }
     return render_template(
-        "index.html",
+        "public/landing.html",
         **_seo_context(
             title=_("Monday Academy — курсы математики и банк вопросов"),
             description=_("Подготовка к ОРТ, SAT, ЕНТ, ЕГЭ, ОГЭ и CSCA с преподавателями офлайн и онлайн, а также самостоятельный банк вопросов Monday."),
@@ -566,12 +566,6 @@ def render_landing_page():
         hero_scroll_screens=float(current_app.config.get("HERO_SCROLL_STAGE_SCREENS", 3) or 3),
         default_interest=(highlighted["label"] if highlighted else ""),
     )
-
-
-@bp.route("/welcome")
-def welcome_landing():
-    """Public welcoming/landing page preview route (always renders templates/index.html)."""
-    return render_landing_page()
 
 
 def render_about_page():
