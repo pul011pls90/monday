@@ -15,6 +15,18 @@ from .access import min_password_length
 from .extensions import db, limiter
 from .models import utcnow
 from .models import StudentProfile, User
+from .parent_consent import (
+    ADULT_AGE,
+    is_minor_consent_enforced,
+    is_valid_email,
+    issue_parent_code,
+    mask_email,
+    needs_age_capture,
+    needs_minor_gate,
+    needs_parent_verification,
+    parse_age,
+    verify_parent_code,
+)
 from .student_links import (
     claim_code,
     inspect_code_for_student,
@@ -47,6 +59,8 @@ def _home_for(user):
         return url_for("assistant.home")
     if user.is_teacher:
         return url_for("teacher.dashboard") if user.is_approved else url_for("auth.pending")
+    if needs_minor_gate(user):
+        return url_for("auth.parent_consent")
     if not (user.profile and user.profile.onboarded):
         return url_for("student.onboarding")
     return url_for("student.home")
@@ -294,11 +308,24 @@ def register():
         email = form.get("email", "").strip().lower()
         password = form.get("password", "")
         role = "teacher" if form.get("role") == "teacher" else "student"
+        raw_age = (form.get("age") or "").strip()
+        age = parse_age(raw_age) if role == "student" and raw_age != "" else None
+        parent_email_in = (form.get("parent_email") or "").strip().lower()
         errors = []
         if len(name) < 2:
             errors.append(_("Напиши имя."))
         if "@" not in email or "." not in email.split("@")[-1]:
             errors.append(_("Проверь email: в нём ошибка."))
+        if role == "student":
+            if raw_age != "" and age is None:
+                errors.append(_("Укажи корректный возраст (от 6 до 99 лет)."))
+            elif raw_age == "" and is_minor_consent_enforced():
+                errors.append(_("Укажи свой возраст."))
+            if age is not None and age < ADULT_AGE and parent_email_in:
+                if not is_valid_email(parent_email_in):
+                    errors.append(_("Проверьте email родителя: в нём ошибка."))
+                elif parent_email_in == email:
+                    errors.append(_("Укажите email родителя или законного представителя, отличный от вашего."))
         min_len = min_password_length(role)
         if len(password) < min_len:
             errors.append(_("Пароль должен быть не короче %(n)s символов.", n=min_len))
@@ -313,12 +340,21 @@ def register():
                     theme=request.cookies.get("theme", "light") if request.cookies.get("theme") in ("light", "dark") else "light")
         user.set_password(password)
         if role == "student":
-            user.profile = StudentProfile()
+            user.profile = StudentProfile(age=age)
         db.session.add(user)
         db.session.commit()
         code = form.get("invite_code", "").strip() or session.pop("invite_code", None)
         session.clear()
         login_user(user)
+        if role == "student" and age is not None and age < ADULT_AGE:
+            if code:
+                session["pending_invite_code"] = code
+            if parent_email_in:
+                ok_otp, otp_msg, dev_code = issue_parent_code(user, parent_email_in)
+                if dev_code:
+                    session["dev_parent_otp"] = dev_code
+                flash(otp_msg, "info" if ok_otp else "error")
+            return redirect(url_for("auth.parent_consent"))
         if code and role == "student":
             ok, msg = link_invite_code(user, code)
             flash(msg, "success" if ok else "error")
@@ -393,6 +429,100 @@ def pending():
     if current_user.is_approved:
         return redirect(_home_for(current_user))
     return render_template("auth/pending.html")
+
+
+@bp.route("/parent-consent", methods=["GET", "POST"])
+@login_required
+@limiter.limit("10 per minute; 40 per hour", methods=["POST"], key_func=_account_rate_key)
+def parent_consent():
+    """Age check (for OAuth sign-ups) and 6-digit parent email OTP + assurance gate for minors (<18)."""
+    user_obj = current_user._get_current_object()
+    if user_obj.role != "student" or not needs_minor_gate(user_obj):
+        return redirect(_home_for(user_obj))
+
+    prof = user_obj.profile
+    if prof is None:
+        prof = StudentProfile(user=user_obj)
+        db.session.add(prof)
+        db.session.commit()
+
+    if request.method == "POST":
+        action = (request.form.get("action") or "").strip()
+        if action == "set_age":
+            age_val = parse_age(request.form.get("age"))
+            if age_val is None:
+                flash(_("Укажи корректный возраст (от 6 до 99 лет)."), "error")
+                return _no_store_render("auth/parent_consent.html", status=400, step="age", profile=prof, dev_code=None)
+            prof.age = age_val
+            db.session.commit()
+            if age_val >= ADULT_AGE:
+                pending_inv = session.pop("pending_invite_code", None)
+                if pending_inv:
+                    ok, msg = link_invite_code(user_obj, pending_inv)
+                    flash(msg, "success" if ok else "error")
+                return redirect(_home_for(user_obj))
+            parent_email_in = (request.form.get("parent_email") or "").strip()
+            if parent_email_in:
+                ok_otp, msg_otp, dev_code = issue_parent_code(user_obj, parent_email_in)
+                if dev_code:
+                    session["dev_parent_otp"] = dev_code
+                flash(msg_otp, "info" if ok_otp else "error")
+                return redirect(url_for("auth.parent_consent"))
+            return redirect(url_for("auth.parent_consent"))
+
+        elif action == "send_code":
+            ok_otp, msg_otp, dev_code = issue_parent_code(user_obj, request.form.get("parent_email", ""))
+            if dev_code:
+                session["dev_parent_otp"] = dev_code
+            flash(msg_otp, "info" if ok_otp else "error")
+            if not ok_otp:
+                return _no_store_render(
+                    "auth/parent_consent.html",
+                    status=400,
+                    step="verify" if prof.parent_code_hash else "email",
+                    profile=prof,
+                    masked_parent=mask_email(prof.parent_email),
+                    dev_code=session.get("dev_parent_otp"),
+                )
+            return redirect(url_for("auth.parent_consent"))
+
+        elif action == "change_email":
+            prof.parent_code_hash = None
+            prof.parent_code_expires_at = None
+            prof.parent_code_attempts = 0
+            session.pop("dev_parent_otp", None)
+            db.session.commit()
+            return redirect(url_for("auth.parent_consent"))
+
+        elif action == "verify_code":
+            assured = request.form.get("parent_assured") == "1"
+            ok_ver, msg_ver = verify_parent_code(user_obj, request.form.get("code", ""), assured)
+            if not ok_ver:
+                flash(msg_ver, "error")
+                return _no_store_render(
+                    "auth/parent_consent.html",
+                    status=400,
+                    step="verify" if prof.parent_code_hash else "email",
+                    profile=prof,
+                    masked_parent=mask_email(prof.parent_email),
+                    dev_code=session.get("dev_parent_otp"),
+                )
+            session.pop("dev_parent_otp", None)
+            pending_inv = session.pop("pending_invite_code", None)
+            if pending_inv:
+                ok_inv, msg_inv = link_invite_code(user_obj, pending_inv)
+                flash(msg_inv, "success" if ok_inv else "error")
+            flash(msg_ver, "success")
+            return redirect(_home_for(user_obj))
+
+    step = "age" if needs_age_capture(user_obj) else ("verify" if prof.parent_code_hash else "email")
+    return _no_store_render(
+        "auth/parent_consent.html",
+        step=step,
+        profile=prof,
+        masked_parent=mask_email(prof.parent_email),
+        dev_code=session.get("dev_parent_otp") if step == "verify" else None,
+    )
 
 
 @bp.route("/change-password", methods=["GET", "POST"])

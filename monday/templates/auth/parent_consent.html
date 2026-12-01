@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui with context %}
+{% block title %}{{ _("Подтверждение родителя") }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/welcome.css') }}">{% endblock %}
+{% block body_class %}auth-body{% endblock %}
+
+{% block body %}
+<div class="auth" data-theme="light">
+  <section class="auth__stage" aria-label="Monday">
+    <canvas class="auth__dots" data-dots aria-hidden="true"></canvas>
+    <div class="auth__brand">
+      <div class="auth__wordmark" data-wordmark>{% for ch in "MONDAY" %}<span>{{ ch }}</span>{% endfor %}</div>
+      <p class="auth__tagline">{{ _("Безопасная учебная среда для школьников и абитуриентов.") }}</p>
+      <div class="auth__exams">ОРТ · ЕНТ · ЕГЭ · ОГЭ · SAT · CSCA</div>
+    </div>
+  </section>
+
+  <section class="auth__side">
+    <div class="auth-card">
+      <div class="auth-card__top">
+        <img class="auth-card__logo" src="{{ url_for('static', filename='img/favicon.svg') }}" width="40" height="40" alt="Monday">
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          {{ ui.csrf() }}
+          <button type="submit" class="btn btn--ghost btn--sm">{{ _("Выйти") }}</button>
+        </form>
+      </div>
+
+      {{ ui.flashes() }}
+
+      {% if step == 'age' %}
+      <div class="auth-card__head">
+        <h1>{{ _("Укажи свой возраст") }}</h1>
+        <p>{{ _("Если тебе меньше 18 лет, мы попросим родителя подтвердить доступ 6-значным кодом из письма.") }}</p>
+      </div>
+
+      <form method="post" class="auth-form" data-age-gate-form>
+        {{ ui.csrf() }}
+        <input type="hidden" name="action" value="set_age">
+        <div class="field">
+          <label for="age">{{ _("Возраст (полных лет)") }}</label>
+          <input class="input" id="age" name="age" type="number" min="6" max="99" inputmode="numeric" required placeholder="16" data-age-gate-input>
+        </div>
+        <div class="field" data-age-gate-minor hidden>
+          <label for="parent_email">{{ _("Email родителя или законного представителя") }}</label>
+          <input class="input" id="parent_email" name="parent_email" type="email" placeholder="parent@mail.com">
+          <span class="field__hint">{{ _("На этот адрес придёт 6-значный код подтверждения.") }}</span>
+        </div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">{{ _("Продолжить") }}</button>
+      </form>
+
+      {% elif step == 'email' %}
+      <div class="auth-card__head">
+        <h1>{{ _("Согласие родителя") }}</h1>
+        <p>{{ _("Тебе %(age)s лет — для открытия доступа отправь 6-значный код на почту родителя или законного представителя.", age=profile.age) }}</p>
+      </div>
+
+      <form method="post" class="auth-form">
+        {{ ui.csrf() }}
+        <input type="hidden" name="action" value="send_code">
+        <div class="field">
+          <label for="parent_email">{{ _("Email родителя или законного представителя") }}</label>
+          <input class="input" id="parent_email" name="parent_email" type="email" required value="{{ profile.parent_email or '' }}" placeholder="parent@mail.com">
+          <span class="field__hint">{{ _("Используй почту родителя (не свою: %(s)s).", s=current_user.email) }}</span>
+        </div>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">{{ _("Отправить 6-значный код") }}</button>
+      </form>
+
+      {% else %}
+      <div class="auth-card__head">
+        <h1>{{ _("Подтверждение родителя") }}</h1>
+        <p>{{ _("Мы отправили 6-значный код на %(em)s. Попроси родителя ввести код и отметить согласие ниже.", em=masked_parent) }}</p>
+      </div>
+
+      {% if dev_code %}
+      <div class="flash flash--info" role="status" style="margin-bottom:14px;font-size:13px">
+        <span><b>[DEV / локальный режим без SMTP]</b> {{ _("Код подтверждения:") }} <code style="font-weight:800;font-size:15px">{{ dev_code }}</code></span>
+      </div>
+      {% endif %}
+
+      <form method="post" class="auth-form" data-verify-form>
+        {{ ui.csrf() }}
+        <input type="hidden" name="action" value="verify_code">
+        <div class="field">
+          <label for="code">{{ _("6-значный код из письма") }}</label>
+          <input class="input input--mono" id="code" name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" required placeholder="000000" style="font-size:20px;letter-spacing:0.22em;text-align:center">
+        </div>
+        <label class="check" style="align-items:flex-start;gap:10px;line-height:1.45;font-size:13.5px">
+          <input type="checkbox" name="parent_assured" value="1" required style="margin-top:3px">
+          <span>{{ _("Я являюсь родителем или законным представителем ученика, ознакомлен(а) с") }} <a href="{{ url_for('auth.privacy') }}" target="_blank" rel="noopener">{{ _("Политикой конфиденциальности") }}</a> {{ _("и") }} <a href="{{ url_for('auth.terms') }}" target="_blank" rel="noopener">{{ _("Условиями использования") }}</a> {{ _("и подтверждаю согласие на регистрацию и обработку данных.") }}</span>
+        </label>
+        <button class="btn btn--primary btn--lg btn--block" type="submit">{{ _("Подтвердить и открыть доступ") }}</button>
+      </form>
+
+      <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <form method="post">
+          {{ ui.csrf() }}
+          <input type="hidden" name="action" value="send_code">
+          <input type="hidden" name="parent_email" value="{{ profile.parent_email or '' }}">
+          <button type="submit" class="btn btn--ghost btn--sm">{{ _("Отправить код повторно") }}</button>
+        </form>
+        <form method="post">
+          {{ ui.csrf() }}
+          <input type="hidden" name="action" value="change_email">
+          <button type="submit" class="btn btn--ghost btn--sm">{{ _("Изменить email родителя") }}</button>
+        </form>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}<script defer src="{{ url_for('static', filename='js/welcome.js') }}"></script>{% endblock %}

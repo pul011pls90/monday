@@ -115,6 +115,9 @@ def student_required(view):
             return redirect(url_for("assistant.home"))
         if current_user.role != "student":
             return redirect(url_for("teacher.dashboard"))
+        from .parent_consent import needs_minor_gate
+        if needs_minor_gate(current_user):
+            return redirect(url_for("auth.parent_consent"))
         if not (current_user.profile and current_user.profile.onboarded):
             return redirect(url_for("student.onboarding"))
         return view(*args, **kwargs)
@@ -234,6 +237,18 @@ def question_bank_access_required(view_or_tier=None, *, tier: str = "full"):
                 return _deny_gated_request("auth_required")
             if getattr(current_user, "is_blocked", False):
                 return _deny_gated_request("account_blocked")
+            if getattr(current_user, "role", None) == "student":
+                from .parent_consent import needs_minor_gate
+                if needs_minor_gate(current_user):
+                    is_json_req = (
+                        request.is_json
+                        or request.headers.get("X-Requested-With") == "fetch"
+                        or request.path.startswith("/api/")
+                        or (request.accept_mimetypes.best == "application/json" and not request.accept_mimetypes.accept_html)
+                    )
+                    if is_json_req:
+                        return jsonify({"ok": False, "error": "parent_consent_required"}), 403
+                    return redirect(url_for("auth.parent_consent"))
 
             if selected_tier == "teacher_linked":
                 # Homework & teacher sections are visible and callable only for students with a teacher link

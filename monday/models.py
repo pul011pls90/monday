@@ -164,6 +164,14 @@ class StudentProfile(db.Model):
     daily_goal = db.Column(db.Integer, default=15)  # minutes of practice a day (streak on the home page)
     session_presets = db.Column(JSONText, default=list)  # «мои режимы»: [{"name": .., "cfg": {..}}]
     sessions_cleared_at = db.Column(db.DateTime)  # «Очистить» in recent sessions: older ones are hidden (stats stay)
+    age = db.Column(db.Integer, nullable=True)  # student age at sign-up (<18 requires parent verification)
+    parent_email = db.Column(db.String(255), nullable=True)
+    parent_code_hash = db.Column(db.String(64), nullable=True)
+    parent_code_expires_at = db.Column(db.DateTime, nullable=True)
+    parent_code_sent_at = db.Column(db.DateTime, nullable=True)
+    parent_code_attempts = db.Column(db.Integer, nullable=False, default=0)
+    parent_verified_at = db.Column(db.DateTime, nullable=True)
+    parent_consent_version = db.Column(db.String(32), nullable=True)
 
     user = db.relationship("User", back_populates="profile")
 

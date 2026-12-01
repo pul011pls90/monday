@@ -350,13 +350,37 @@
 
   const reg = document.querySelector("[data-register]");
   if (reg) {
+    const ageInput = reg.querySelector("[data-age-input]");
+    const parentEmailInput = reg.querySelector("#parent_email");
     const sync = () => {
       const teacher = (reg.querySelector("input[name=role]:checked") || {}).value === "teacher";
       reg.querySelectorAll("[data-student-only]").forEach((el) => (el.hidden = teacher));
       reg.querySelectorAll("[data-teacher-only]").forEach((el) => (el.hidden = !teacher));
+      if (ageInput) ageInput.required = !teacher;
+      const ageVal = ageInput && ageInput.value.trim() !== "" ? Number(ageInput.value) : NaN;
+      const isMinor = !teacher && Number.isFinite(ageVal) && ageVal >= 6 && ageVal < 18;
+      reg.querySelectorAll("[data-minor-only]").forEach((el) => (el.hidden = !isMinor));
+      if (parentEmailInput) parentEmailInput.required = isMinor;
     };
     reg.addEventListener("change", sync);
+    reg.addEventListener("input", sync);
     sync();
+  }
+
+  const ageGate = document.querySelector("[data-age-gate-form]");
+  if (ageGate) {
+    const ageIn = ageGate.querySelector("[data-age-gate-input]");
+    const minorWrap = ageGate.querySelector("[data-age-gate-minor]");
+    const pEmail = ageGate.querySelector("#parent_email");
+    const syncGate = () => {
+      const v = ageIn && ageIn.value.trim() !== "" ? Number(ageIn.value) : NaN;
+      const minor = Number.isFinite(v) && v >= 6 && v < 18;
+      if (minorWrap) minorWrap.hidden = !minor;
+      if (pEmail) pEmail.required = minor;
+    };
+    ageGate.addEventListener("input", syncGate);
+    ageGate.addEventListener("change", syncGate);
+    syncGate();
   }
 
   document.querySelectorAll("[data-demo]").forEach((btn) => {

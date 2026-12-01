@@ -1,0 +1,872 @@
+<!doctype html>
+<html lang="en" data-theme="night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MONDAY — Brand Book, Edition 2026 (Demo)</title>
+<meta name="description" content="Interactive demo brand book for MONDAY (@monday_edc): math and exam prep for SAT, ОРТ and ЕГЭ.">
+<meta name="color-scheme" content="dark light">
+<script>
+  /* Apply saved theme before first paint (Night is the default). */
+  (function () {
+    var d = document.documentElement;
+    d.classList.add('js');
+    try { var t = localStorage.getItem('monday-theme'); if (t === 'day' || t === 'night') d.setAttribute('data-theme', t); } catch (e) {}
+  })();
+</script>
+<!-- Progressive enhancement only: the system fallbacks below render fine offline. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@800&family=Syne:wght@800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- =====================================================  NAV  ===================================================== -->
+<nav class="nav" aria-label="Brand book navigation">
+  <div class="nav-progress" id="progress"></div>
+  <a class="nav-brand" href="#ch1" aria-label="MONDAY brand book — top">
+    <span class="lg lg-nav" data-lg="mark:auto"></span>
+    <span class="nav-brand-txt">Brand Book 2026</span>
+  </a>
+  <ol class="nav-ch" id="navCh">
+    <li><a href="#ch1" data-t="Cover">01</a></li>
+    <li><a href="#ch2" data-t="Brand Story">02</a></li>
+    <li><a href="#ch3" data-t="Logo System">03</a></li>
+    <li><a href="#ch4" data-t="Color System">04</a></li>
+    <li><a href="#ch5" data-t="Typography">05</a></li>
+    <li><a href="#ch6" data-t="Graphic Language">06</a></li>
+    <li><a href="#ch7" data-t="Digital &amp; Social">07</a></li>
+    <li><a href="#ch8" data-t="Merch &amp; Print">08</a></li>
+  </ol>
+  <div class="nav-right">
+    <span class="kbd-hint" title="Use the left and right arrow keys to move between chapters">&larr; &rarr;</span>
+    <button class="theme-toggle" id="themeToggle" role="switch" aria-checked="true" aria-label="Night mode. Toggle Day mode">
+      <span class="tt-label" id="ttLabel">Night</span>
+      <span class="tt-track">
+        <svg class="tt-sun" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="2.6"/><path d="M7 1v1.6M7 11.4V13M1 7h1.6M11.4 7H13M2.8 2.8l1.1 1.1M10.1 10.1l1.1 1.1M2.8 11.2l1.1-1.1M10.1 3.9l1.1-1.1"/></svg>
+        <svg class="tt-moon" viewBox="0 0 14 14" aria-hidden="true"><path d="M11.6 8.6A5 5 0 0 1 5.4 2.4a5 5 0 1 0 6.2 6.2Z"/></svg>
+        <span class="tt-thumb"></span>
+      </span>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+<!-- ===================================================  01 COVER  =================================================== -->
+<section class="chapter cover" id="ch1" data-title="Cover" aria-label="Chapter 01 — Cover">
+  <svg class="cover-bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <linearGradient id="cv-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-sky1"/><stop offset=".75" class="st-sky2"/></linearGradient>
+      <radialGradient id="cv-sun" cx=".5" cy=".5" r=".5"><stop offset="0" class="st-sun"/><stop offset="1" class="st-sun0"/></radialGradient>
+      <radialGradient id="cv-haze" cx=".5" cy=".5" r=".5"><stop offset="0" class="st-haze"/><stop offset="1" class="st-haze0"/></radialGradient>
+      <linearGradient id="cv-d1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-d1a"/><stop offset="1" class="st-d1b"/></linearGradient>
+      <linearGradient id="cv-d2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-d2a"/><stop offset="1" class="st-d2b"/></linearGradient>
+      <linearGradient id="cv-d3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="st-d3a"/><stop offset="1" class="st-d3b"/></linearGradient>
+      <linearGradient id="cv-slab" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="st-slabhi"/><stop offset="1" class="st-slab"/></linearGradient>
+      <linearGradient id="cv-fade" x1="0" y1="0" x2="0" y2="1"><stop offset=".5" class="st-bg0"/><stop offset="1" class="st-bg"/></linearGradient>
+    </defs>
+    <rect width="1600" height="900" fill="url(#cv-sky)"/>
+    <ellipse cx="360" cy="320" rx="620" ry="340" fill="url(#cv-haze)"/>
+    <circle cx="1090" cy="540" r="360" fill="url(#cv-sun)"/>
+    <circle cx="1090" cy="540" r="250" class="s-faint" stroke-width="1"/>
+    <circle cx="1090" cy="540" r="360" class="s-faint" stroke-width="1"/>
+    <line x1="0" y1="560" x2="1600" y2="560" class="s-faint" stroke-width="1"/>
+    <path d="M0 565 C 220 520 420 548 640 566 S 1080 606 1320 566 S 1500 536 1600 552 V900 H0Z" fill="url(#cv-d1)"/>
+    <rect x="1190" y="372" width="78" height="240" fill="url(#cv-slab)" opacity=".9"/>
+    <rect x="1280" y="430" width="42" height="190" fill="url(#cv-slab)" opacity=".75"/>
+    <rect x="1336" y="470" width="22" height="150" fill="url(#cv-slab)" opacity=".6"/>
+    <rect x="190" y="596" width="520" height="2" class="f-ink" opacity=".07"/>
+    <path d="M0 650 C 260 596 520 662 800 648 S 1300 604 1600 656 V900 H0Z" fill="url(#cv-d2)"/>
+    <path d="M0 760 C 300 712 620 776 920 748 S 1400 720 1600 764 V900 H0Z" fill="url(#cv-d3)"/>
+    <g class="s-faint" stroke-width="1"><path d="M96 80h14M103 73v14M1490 80h14M1497 73v14"/></g>
+    <rect width="1600" height="900" fill="url(#cv-fade)"/>
+  </svg>
+
+  <div class="cover-top">
+    <div class="cover-id rv">
+      <b>MONDAY</b>
+      <span class="cap">@monday_edc &nbsp;/&nbsp; Math &amp; Exam Prep</span>
+    </div>
+    <div class="cover-tag rv" style="--d:.1s">
+      <span class="tag-main">Learning Platform — Brand Book / Edition 2026</span>
+      <span class="tag-line"></span>
+      <span class="cap">SAT &nbsp;·&nbsp; ОРТ &nbsp;·&nbsp; ЕГЭ</span>
+    </div>
+  </div>
+
+  <div class="cover-stage">
+    <div class="mac exp rv" data-name="monday-macbook-cover" style="--d:.2s">
+      <svg viewBox="0 0 1000 640" role="img" aria-label="MacBook Pro, front view, showing the MONDAY logo on a soft-black screen" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mb-frame" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3B3D43"/><stop offset=".5" stop-color="#25272B"/><stop offset="1" stop-color="#313339"/></linearGradient>
+          <linearGradient id="mb-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4C4E55"/><stop offset=".4" stop-color="#2D2F34"/><stop offset="1" stop-color="#1A1B1E"/></linearGradient>
+          <linearGradient id="mb-glare" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".08"/><stop offset=".42" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+          <linearGradient id="mb-hair" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF4D9D"/><stop offset="1" stop-color="#4CC9F0"/></linearGradient>
+          <radialGradient id="mb-glow" cx=".5" cy=".42" r=".6"><stop offset="0" stop-color="#4CC9F0" stop-opacity=".10"/><stop offset=".55" stop-color="#FF4D9D" stop-opacity=".05"/><stop offset="1" stop-color="#121316" stop-opacity="0"/></radialGradient>
+          <radialGradient id="mb-shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+          <clipPath id="mb-clip"><rect x="96" y="46" width="808" height="494" rx="8"/></clipPath>
+        </defs>
+        <ellipse cx="500" cy="614" rx="500" ry="22" fill="url(#mb-shadow)"/>
+        <rect x="70" y="20" width="860" height="550" rx="26" fill="url(#mb-frame)"/>
+        <rect x="80" y="30" width="840" height="530" rx="18" fill="#060607"/>
+        <g clip-path="url(#mb-clip)">
+          <rect x="96" y="46" width="808" height="494" fill="#121316"/>
+          <rect x="96" y="46" width="808" height="494" fill="url(#mb-glow)"/>
+          <g stroke="#F7F8FA" stroke-opacity=".22" stroke-width="1" fill="none"><path d="M124 82h14M131 75v14M862 82h14M869 75v14M124 506h14M131 499v14M862 506h14M869 499v14"/></g>
+          <!-- Circular MONDAY mark (scaled .7) -->
+          <g transform="translate(430 158) scale(.7)">
+            <circle cx="100" cy="100" r="100" fill="#141518"/>
+            <circle cx="100" cy="100" r="99" fill="none" stroke="#F7F8FA" stroke-opacity=".3" stroke-width="2"/>
+            <text x="100" y="110" class="disp" font-size="27.8" fill="#F7F8FA" text-anchor="middle" textLength="140" lengthAdjust="spacing">MONDAY</text>
+          </g>
+          <text x="500" y="373" class="disp" font-size="60" fill="#F7F8FA" text-anchor="middle" letter-spacing="1">MONDAY</text>
+          <rect x="400" y="398" width="200" height="1.5" fill="url(#mb-hair)"/>
+          <text x="500" y="430" class="ui" font-size="10.5" font-weight="500" fill="#F7F8FA" fill-opacity=".55" text-anchor="middle" letter-spacing="3.6">LEARNING PLATFORM</text>
+          <text x="124" y="526" class="ui" font-size="8.5" fill="#F7F8FA" fill-opacity=".35" letter-spacing="1.6">x: 0   y: 0</text>
+          <text x="876" y="526" class="ui" font-size="8.5" fill="#F7F8FA" fill-opacity=".35" text-anchor="end" letter-spacing="1.6">EDITION 2026</text>
+          <rect x="96" y="46" width="808" height="494" fill="url(#mb-glare)"/>
+        </g>
+        <path d="M440 46H560V57Q560 68 548 68H452Q440 68 440 57Z" fill="#060607"/>
+        <circle cx="500" cy="56" r="3" fill="#14151A" stroke="#2A2C33" stroke-width="1"/>
+        <path d="M30 570H970Q976 570 975 576L969 591Q966 600 955 600H45Q34 600 31 591L25 576Q24 570 30 570Z" fill="url(#mb-base)"/>
+        <path d="M432 570H568Q556 582 500 582Q444 582 432 570Z" fill="#141518"/>
+        <line x1="34" y1="571" x2="966" y2="571" stroke="#FFFFFF" stroke-opacity=".22" stroke-width="1"/>
+      </svg>
+    </div>
+  </div>
+
+  <nav class="index-bar" aria-label="Chapter index">
+    <a href="#ch1"><span class="n">01</span><span class="t">Cover</span></a>
+    <a href="#ch2"><span class="n">02</span><span class="t">Brand Story</span></a>
+    <a href="#ch3"><span class="n">03</span><span class="t">Logo System</span></a>
+    <a href="#ch4"><span class="n">04</span><span class="t">Color System</span></a>
+    <a href="#ch5"><span class="n">05</span><span class="t">Typography</span></a>
+    <a href="#ch6"><span class="n">06</span><span class="t">Graphic Language</span></a>
+    <a href="#ch7"><span class="n">07</span><span class="t">Digital &amp; Social</span></a>
+    <a href="#ch8"><span class="n">08</span><span class="t">Merch &amp; Print</span></a>
+  </nav>
+</section>
+
+<!-- ===============================================  02 BRAND STORY  =============================================== -->
+<section class="chapter" id="ch2" data-title="Brand Story" aria-label="Chapter 02 — Brand Story &amp; Positioning">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">02</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Brand Story &amp; Positioning</h2>
+        <p class="ch-lede">MONDAY exists to make the hardest week of a student’s life feel structured. The identity does the same thing visually: calm, exact and impossible to confuse with anything else on the feed.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 02 / 08</div>
+    </header>
+
+    <div class="quad">
+      <article class="rv">
+        <div class="q-top"><span class="cap">A &nbsp;/&nbsp; Context</span><i class="q-dot"></i></div>
+        <h3>15,000+ students.</h3>
+        <p>Learners across Central Asia and beyond prepare for the SAT, ОРТ and ЕГЭ with MONDAY — in live online classes, in the app, and in person at our offline centers.</p>
+        <span class="q-foot cap">Three exams · Two formats</span>
+      </article>
+      <article class="rv" style="--d:.08s">
+        <div class="q-top"><span class="cap">B &nbsp;/&nbsp; Challenge</span><i class="q-dot"></i></div>
+        <h3>Prep looks noisy.</h3>
+        <p>Exam-prep visuals are usually crowded, outdated, or overly childish. Serious students and parents read that as low rigor, and the good teaching gets lost.</p>
+        <span class="q-foot cap">Noise · Nostalgia · Cartoons</span>
+      </article>
+      <article class="rv" style="--d:.16s">
+        <div class="q-top"><span class="cap">C &nbsp;/&nbsp; Approach</span><i class="q-dot"></i></div>
+        <h3>Precision minimalism.</h3>
+        <p>Math clarity meets modern digital luxury. One soft-black badge, hairline geometry, generous whitespace, and a restrained pink and cyan accent that only marks what matters.</p>
+        <span class="q-foot cap">Clarity · Restraint · Craft</span>
+      </article>
+      <article class="rv" style="--d:.24s">
+        <div class="q-top"><span class="cap">D &nbsp;/&nbsp; Outcome</span><i class="q-dot"></i></div>
+        <h3>A system that scales.</h3>
+        <p>A sharp, recognizable identity built to travel across app, social and merch without losing its calm. Ten tokens, one mark, four motifs.</p>
+        <span class="q-foot cap">App · Social · Merch</span>
+      </article>
+    </div>
+
+    <div class="stats">
+      <div class="stat rv"><span class="cap">01</span><span class="stat-v">15,000<span class="p">+</span></span><span class="stat-l">Students trained for the SAT, ОРТ and ЕГЭ.</span></div>
+      <div class="stat rv"><span class="cap">02</span><span class="stat-v">SAT <span class="c">·</span> ОРТ <span class="c">·</span> ЕГЭ</span><span class="stat-l">Three exams, one method, one visual language.</span></div>
+      <div class="stat rv"><span class="cap">03</span><span class="stat-v">Online <span class="p">&amp;</span> Offline</span><span class="stat-l">Live classes, app practice and in-person centers.</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===============================================  03 LOGO SYSTEM  =============================================== -->
+<section class="chapter" id="ch3" data-title="Logo System" aria-label="Chapter 03 — Logo System &amp; Construction Grid">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">03</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Logo System &amp; Construction</h2>
+        <p class="ch-lede">A solid circular soft-black badge with a bold white uppercase MONDAY wordmark, centered. Everything is built from one unit, <b>x</b>, the height of the letter M.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 03 / 08</div>
+    </header>
+
+    <div class="sub-h" style="margin-top:0"><h3>Primary mark</h3><p>Hover any graphic in this book to copy or download clean SVG for Figma.</p></div>
+    <div class="marks">
+      <div class="tile t-light exp rv" data-name="monday-mark-light-ground"><span class="lg lg-m" data-lg="mark:light"></span><span class="cap">Light ground</span><span class="cap-r">#141518</span></div>
+      <div class="tile t-dark exp rv" data-name="monday-mark-dark-ground" style="--d:.06s"><span class="lg lg-m" data-lg="mark:dark"></span><span class="cap">Dark ground</span><span class="cap-r">+ hairline ring</span></div>
+      <div class="tile t-dark exp rv" data-name="monday-mark-reversed" style="--d:.12s"><span class="lg lg-m" data-lg="mark:rev"></span><span class="cap">Reversed</span><span class="cap-r">#F7F8FA</span></div>
+      <div class="tile t-white rv" style="--d:.18s">
+        <div class="mins">
+          <span class="lg" style="width:64px" data-lg="mark:light"></span>
+          <span class="lg" style="width:40px" data-lg="mark:light"></span>
+          <span class="lg" style="width:24px" data-lg="mark:light"></span>
+        </div>
+        <span class="cap">Minimum size</span><span class="cap-r">24 px · 8 mm</span>
+      </div>
+    </div>
+
+    <div class="sub-h"><h3>Lockups</h3><p>Horizontal for headers and decks. Stacked for avatars, posters and merch.</p></div>
+    <div class="lockups">
+      <div class="lock t-light exp rv" data-name="monday-lockup-horizontal-light"><span class="lg lg-h" data-lg="h:light"></span><span class="cap">Horizontal · light</span></div>
+      <div class="lock t-dark exp rv" data-name="monday-lockup-horizontal-dark" style="--d:.06s"><span class="lg lg-h" data-lg="h:dark"></span><span class="cap">Horizontal · dark</span></div>
+      <div class="lock t-light exp rv" data-name="monday-lockup-stacked-light"><span class="lg lg-s" data-lg="s:light"></span><span class="cap">Stacked · light</span></div>
+      <div class="lock t-dark exp rv" data-name="monday-lockup-stacked-dark" style="--d:.06s"><span class="lg lg-s" data-lg="s:dark"></span><span class="cap">Stacked · dark</span></div>
+    </div>
+
+    <div class="sub-h"><h3>Construction grid</h3><p>Circle Ø = 10x. Wordmark cap height = x. Clearspace on every side = x, the height of the M.</p></div>
+    <div class="construct exp rv" data-name="monday-construction-grid">
+      <svg viewBox="0 0 1000 640" role="img" aria-label="Technical construction grid of the MONDAY mark with clearspace" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="cg-hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#FF4D9D" stroke-opacity=".38" stroke-width="1"/></pattern>
+        </defs>
+
+        <!-- ============ LEFT · CONSTRUCTION ============ -->
+        <text x="40" y="56" class="lbl f-ink3">01 — CONSTRUCTION</text>
+        <g transform="translate(250 320)">
+          <!-- alignment guides: axes, tangents -->
+          <g stroke="#4CC9F0" stroke-width="1" fill="none" stroke-opacity=".6">
+            <line x1="-210" y1="0" x2="210" y2="0"/><line x1="0" y1="-210" x2="0" y2="210"/>
+            <line x1="-140" y1="-210" x2="-140" y2="210" stroke-opacity=".3"/><line x1="140" y1="-210" x2="140" y2="210" stroke-opacity=".3"/>
+            <line x1="-210" y1="-140" x2="210" y2="-140" stroke-opacity=".3"/><line x1="-210" y1="140" x2="210" y2="140" stroke-opacity=".3"/>
+          </g>
+          <circle r="140" fill="#141518"/>
+          <circle r="140" fill="none" stroke="#4CC9F0" stroke-width="1"/>
+          <circle r="99" fill="none" stroke="#4CC9F0" stroke-width="1" stroke-dasharray="3 4"/>
+          <circle r="70" fill="none" stroke="#4CC9F0" stroke-width="1" stroke-opacity=".45" stroke-dasharray="1 5"/>
+          <!-- x-height / cap-height keylines -->
+          <g stroke="#FF4D9D" stroke-width="1" fill="none">
+            <line x1="-210" y1="-14" x2="210" y2="-14"/><line x1="-210" y1="14" x2="210" y2="14"/>
+            <line x1="-98" y1="-170" x2="-98" y2="170" stroke-dasharray="3 4" stroke-opacity=".8"/><line x1="98" y1="-170" x2="98" y2="170" stroke-dasharray="3 4" stroke-opacity=".8"/>
+            <rect x="-98" y="-14" width="196" height="28" stroke-opacity=".9"/>
+          </g>
+          <text x="0" y="14" class="disp" font-size="39" fill="#F7F8FA" text-anchor="middle" textLength="196" lengthAdjust="spacing">MONDAY</text>
+          <!-- dimensions -->
+          <g class="s-ink2" stroke-width="1">
+            <line x1="-140" y1="186" x2="140" y2="186"/><line x1="-140" y1="180" x2="-140" y2="192"/><line x1="140" y1="180" x2="140" y2="192"/>
+            <line x1="176" y1="-14" x2="176" y2="14"/><line x1="171" y1="-14" x2="181" y2="-14"/><line x1="171" y1="14" x2="181" y2="14"/>
+          </g>
+          <rect x="-24" y="178" width="48" height="16" class="f-card" style="fill:var(--card)"/>
+          <text x="0" y="190" class="lbl f-ink" text-anchor="middle">Ø = 10x</text>
+          <text x="186" y="3" class="lbl f-ink">x</text>
+          <text x="-206" y="-20" class="lbl f-ink2">CAP LINE</text>
+          <text x="-206" y="30" class="lbl f-ink2">BASELINE</text>
+          <text x="104" y="-148" class="lbl f-ink3">R = 5x</text>
+          <text x="-60" y="-104" class="lbl f-ink3" fill="#4CC9F0" style="fill:#4CC9F0">ENVELOPE 3.5x</text>
+        </g>
+
+        <!-- ============ RIGHT · CLEARSPACE ============ -->
+        <text x="560" y="56" class="lbl f-ink3">02 — CLEARSPACE = x</text>
+        <g transform="translate(770 320)">
+          <path d="M-168 -168H168V168H-168Z M-140 -140V140H140V-140Z" fill="url(#cg-hatch)" fill-rule="evenodd"/>
+          <rect x="-168" y="-168" width="336" height="336" fill="none" stroke="#FF4D9D" stroke-width="1"/>
+          <rect x="-140" y="-140" width="280" height="280" fill="none" stroke="#4CC9F0" stroke-width="1" stroke-dasharray="3 4"/>
+          <circle r="140" fill="#141518"/>
+          <circle r="140" fill="none" stroke="#F7F8FA" stroke-opacity=".3" stroke-width="1"/>
+          <text x="0" y="14" class="disp" font-size="39" fill="#F7F8FA" text-anchor="middle" textLength="196" lengthAdjust="spacing">MONDAY</text>
+          <!-- x units -->
+          <g fill="#FF4D9D" fill-opacity=".16" stroke="#FF4D9D" stroke-width="1">
+            <rect x="-14" y="-168" width="28" height="28"/><rect x="-14" y="140" width="28" height="28"/>
+            <rect x="-168" y="-14" width="28" height="28"/><rect x="140" y="-14" width="28" height="28"/>
+          </g>
+          <g class="lbl" fill="#FF4D9D" text-anchor="middle"><text x="0" y="-150">x</text><text x="0" y="158">x</text><text x="-154" y="3">x</text><text x="154" y="3">x</text></g>
+          <!-- M reference glyph -->
+          <g transform="translate(-232 -168)">
+            <rect width="28" height="28" fill="none" stroke="#FF4D9D" stroke-width="1"/>
+            <text x="14" y="28" class="disp f-ink" font-size="39" text-anchor="middle">M</text>
+          </g>
+          <text x="-232" y="-176" class="lbl f-ink2" style="fill:var(--ink-2)">x = HEIGHT OF “M”</text>
+          <g class="s-ink2" stroke-width="1"><line x1="-238" y1="-168" x2="-238" y2="-140"/><line x1="-242" y1="-168" x2="-234" y2="-168"/><line x1="-242" y1="-140" x2="-234" y2="-140"/></g>
+        </g>
+        <text x="560" y="590" class="lbl f-ink3">MINIMUM CLEARSPACE · NO TYPE, EDGE OR IMAGE ENTERS THE HATCHED BAND</text>
+        <text x="40" y="590" class="lbl f-ink3">Ø 10x · CAP HEIGHT x · ENVELOPE R ≈ 3.5x · BADGE #141518</text>
+      </svg>
+      <div class="legend">
+        <span><i></i>Circle, axes &amp; tangent guides</span>
+        <span><i class="d"></i>Wordmark envelope</span>
+        <span><i class="p"></i>Cap / x-height keylines</span>
+        <span><i class="p d"></i>Left &amp; right sidebearing keys</span>
+      </div>
+    </div>
+
+    <div class="sub-h"><h3>Do’s &amp; Don’ts</h3><p>Four rules that protect the mark. Each card shows the violation and the correct usage.</p></div>
+    <div class="donts">
+      <article class="dont rv exp" data-name="dont-stretch">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Logo stretched horizontally" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="160" fill="#F6F7F9"/>
+          <circle cx="120" cy="80" r="34" fill="none" stroke="#FF4D9D" stroke-width="1" stroke-dasharray="3 3"/>
+          <g transform="translate(52 46) scale(.68 .34)" data-mark="light"></g>
+        </svg>
+        <div class="d-body"><div class="d-no"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>Never stretch</div><p class="d-do">Scale uniformly only. Lock the aspect ratio at 1:1.</p></div>
+      </article>
+      <article class="dont rv exp" data-name="dont-effects" style="--d:.06s">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Logo with gradient and drop shadow" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="dn-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF4D9D"/><stop offset="1" stop-color="#4CC9F0"/></linearGradient>
+            <filter id="dn-b" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+          </defs>
+          <rect width="240" height="160" fill="#F6F7F9"/>
+          <circle cx="130" cy="98" r="36" fill="#000" fill-opacity=".4" filter="url(#dn-b)"/>
+          <circle cx="120" cy="80" r="36" fill="url(#dn-g)"/>
+          <text x="120" y="85" class="disp" font-size="10" fill="#FFFFFF" text-anchor="middle" textLength="50" lengthAdjust="spacing">MONDAY</text>
+        </svg>
+        <div class="d-body"><div class="d-no"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>No shadows or gradients</div><p class="d-do">The mark is always flat: solid #141518, solid #F7F8FA wordmark.</p></div>
+      </article>
+      <article class="dont rv exp" data-name="dont-crowd" style="--d:.12s">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Logo with crowded clearspace" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="160" fill="#121316"/>
+          <rect x="58" y="38" width="84" height="84" fill="none" stroke="#FF4D9D" stroke-width="1" stroke-dasharray="3 3"/>
+          <g transform="translate(70 50) scale(.3)" data-mark="dark"></g>
+          <text x="134" y="84" class="ui" font-size="11" font-weight="600" fill="#F7F8FA">Math &amp; Exam</text>
+          <text x="134" y="98" class="ui" font-size="11" font-weight="600" fill="#F7F8FA">Prep, 2026</text>
+          <rect x="52" y="104" width="30" height="22" fill="#4CC9F0" fill-opacity=".25" stroke="#4CC9F0" stroke-width="1"/>
+        </svg>
+        <div class="d-body"><div class="d-no"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>Never crowd clearspace</div><p class="d-do">Keep a margin of x (the height of the M) clear on every side.</p></div>
+      </article>
+      <article class="dont rv exp" data-name="dont-pure-black" style="--d:.18s">
+        <svg viewBox="0 0 240 160" role="img" aria-label="Logo in pure black on pure white" xmlns="http://www.w3.org/2000/svg">
+          <rect width="240" height="160" fill="#FFFFFF"/>
+          <circle cx="120" cy="76" r="38" fill="#000000"/>
+          <text x="120" y="81" class="disp" font-size="10.5" fill="#FFFFFF" text-anchor="middle" textLength="52" lengthAdjust="spacing">MONDAY</text>
+          <text x="120" y="136" class="ui" font-size="9.5" font-weight="600" fill="#000000" text-anchor="middle" letter-spacing="1.6">#000000 · HARSH GLARE</text>
+        </svg>
+        <div class="d-body"><div class="d-no"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#EF4444" stroke-width="1.8" stroke-linecap="round"/></svg>No pure #000000</div><p class="d-do">Use soft black #141518 on light and #121316 grounds on dark.</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================================  04 COLOR SYSTEM  =============================================== -->
+<section class="chapter" id="ch4" data-title="Color System" aria-label="Chapter 04 — Color System &amp; Tokens">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">04</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Color System &amp; Tokens</h2>
+        <p class="ch-lede">Soft black, crisp white, and a small amount of pink and cyan. Never harsh #000000. Hover or focus a segment to inspect it; click a hex value to copy it.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 04 / 08</div>
+    </header>
+
+    <div class="sub-h" style="margin-top:0"><h3>Ratio</h3><p>Night is 60 · 30 · 10. Day is 70 · 20 · 10. The 10% is always the same pink and cyan mix.</p></div>
+    <div id="ratios"></div>
+
+    <div id="swatches"></div>
+  </div>
+</section>
+
+<!-- =============================================  05 TYPOGRAPHY  ================================================== -->
+<section class="chapter" id="ch5" data-title="Typography" aria-label="Chapter 05 — Typography &amp; Hierarchy">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">05</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Typography &amp; Hierarchy</h2>
+        <p class="ch-lede">Raptor V3 Extra Bold carries the voice: wordmark, headings and key callouts. Inter keeps study interfaces, formulas and body copy quiet and exact.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 05 / 08</div>
+    </header>
+
+    <div class="spec-big rv">
+      <div class="spec-top">
+        <div><span class="cap">Display · Wordmark · Headings · Key callouts</span><h3 style="font-size:22px;margin-top:8px">Raptor V3 Extra Bold</h3></div>
+        <span class="font-status" id="fontStatus"><i></i><span>Checking font</span></span>
+      </div>
+      <div class="spec-line">ABCDEFGHIJKLM</div>
+      <div class="spec-line">NOPQRSTUVWXYZ</div>
+      <div class="spec-line">0123456789<span class="p">.</span></div>
+      <div class="spec-line sm">MONDAY SAT <span class="c">ОРТ</span> ЕГЭ</div>
+    </div>
+
+    <div class="pair">
+      <div class="pair-a rv">
+        <span class="cap">Display — Raptor V3 Extra Bold</span>
+        <h3>Solve it with precision<span style="color:var(--pink)">.</span></h3>
+        <p>Headlines are short, declarative and set tight. One idea per line, never more than two lines on mobile.</p>
+      </div>
+      <div class="pair-b rv" style="--d:.08s">
+        <div class="study-h"><span class="cap">Inter — Study UI · SAT Math · Algebra</span><span class="chip">Q14 / 22 &nbsp;·&nbsp; 02:14</span></div>
+        <p class="q-text">If <em>3x + 7 = 2x − 5</em>, what is the value of <em>x</em>?</p>
+        <div class="opts" id="quiz" role="group" aria-label="Answer options">
+          <button class="opt" data-a="a"><b>A</b>−12</button>
+          <button class="opt" data-a="b"><b>B</b>−2</button>
+          <button class="opt" data-a="c"><b>C</b>2</button>
+          <button class="opt" data-a="d"><b>D</b>12</button>
+        </div>
+        <div class="q-fb" id="quizFb" aria-live="polite">Select an answer. Interactive demo.</div>
+        <div class="formula"><span>x = (−b ± √(b² − 4ac)) / 2a</span><span>Inter · tabular figures</span></div>
+      </div>
+    </div>
+
+    <div class="sub-h"><h3>Type scale</h3><p>Exact sizes, weights, line-heights and tracking. Display, H1–H3 are Raptor V3; Body and Caption are Inter.</p></div>
+    <div class="scale-wrap rv">
+      <table class="scale">
+        <thead><tr><th>Style</th><th>Specimen</th><th>Size / Line</th><th>Weight</th><th>Tracking</th><th>Typeface</th></tr></thead>
+        <tbody>
+          <tr><td class="nm" data-l="Style">Display · 72</td><td class="sp-cell"><span class="sp sp-display">Precision.</span></td><td data-l="Size / Line">72 px / 76 px · 1.05</td><td data-l="Weight">800 ExtraBold</td><td data-l="Tracking">−0.035em · −2.5 px</td><td data-l="Typeface">Raptor V3</td></tr>
+          <tr><td class="nm" data-l="Style">H1 · 48</td><td class="sp-cell"><span class="sp sp-h1">Math, sharpened.</span></td><td data-l="Size / Line">48 px / 52 px · 1.08</td><td data-l="Weight">800 ExtraBold</td><td data-l="Tracking">−0.03em · −1.4 px</td><td data-l="Typeface">Raptor V3</td></tr>
+          <tr><td class="nm" data-l="Style">H2 · 32</td><td class="sp-cell"><span class="sp sp-h2">Three exams, one method</span></td><td data-l="Size / Line">32 px / 38 px · 1.19</td><td data-l="Weight">800 ExtraBold</td><td data-l="Tracking">−0.02em · −0.6 px</td><td data-l="Typeface">Raptor V3</td></tr>
+          <tr><td class="nm" data-l="Style">H3 · 20</td><td class="sp-cell"><span class="sp sp-h3">Your weekly plan</span></td><td data-l="Size / Line">20 px / 26 px · 1.30</td><td data-l="Weight">800 ExtraBold</td><td data-l="Tracking">−0.01em · −0.2 px</td><td data-l="Typeface">Raptor V3</td></tr>
+          <tr><td class="nm" data-l="Style">Body · 16</td><td class="sp-cell"><span class="sp sp-body">Every lesson ends with a timed set and a worked solution.</span></td><td data-l="Size / Line">16 px / 26 px · 1.63</td><td data-l="Weight">400 Regular</td><td data-l="Tracking">0 em</td><td data-l="Typeface">Inter</td></tr>
+          <tr><td class="nm" data-l="Style">Caption · 12</td><td class="sp-cell"><span class="sp sp-cap">SAT Math · Algebra · 02:14</span></td><td data-l="Size / Line">12 px / 16 px · 1.33</td><td data-l="Weight">500 Medium</td><td data-l="Tracking">+0.04em · +0.5 px</td><td data-l="Typeface">Inter</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ==============================================  06 GRAPHIC LANGUAGE  =========================================== -->
+<section class="chapter" id="ch6" data-title="Graphic Language" aria-label="Chapter 06 — Graphic Language &amp; Motifs">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">06</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Graphic Language &amp; Motifs</h2>
+        <p class="ch-lede">Four vector motifs, all built from hairlines, circles and a single point of color. If a graphic needs more than that, it needs less.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 06 / 08</div>
+    </header>
+
+    <div class="motifs">
+      <!-- 1 · Axes -->
+      <article class="motif rv">
+        <div class="exp" data-name="motif-1-coordinate-axes">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Coordinate axes with a parabola, one pink vertex and one cyan root" xmlns="http://www.w3.org/2000/svg">
+            <g class="s-faint" stroke-width="1"><path d="M110 30V270M150 30V270M190 30V270M230 30V270M270 30V270M310 30V270M350 30V270M70 50H370M70 90H370M70 130H370M70 170H370M70 250H370"/></g>
+            <g class="s-line" stroke-width="1"><path d="M70 210H378M70 270V26"/></g>
+            <g class="s-ink3" stroke-width="1"><path d="M110 206v8M150 206v8M190 206v8M230 206v8M270 206v8M310 206v8M350 206v8M66 170h8M66 130h8M66 90h8M66 50h8M66 250h8"/></g>
+            <path d="M95 270 Q205 -80 315 270" class="s-ink2" stroke-width="1.5"/>
+            <line x1="205" y1="95" x2="205" y2="210" class="s-pink" stroke-width="1" stroke-dasharray="3 4"/>
+            <circle cx="205" cy="95" r="9" fill="none" class="s-pink" stroke-opacity=".35"/><circle cx="205" cy="95" r="4" class="f-pink"/>
+            <circle cx="294.1" cy="210" r="4" class="f-bg s-cyan" stroke-width="1.5"/><circle cx="115.8" cy="210" r="2.5" class="f-ink3"/>
+            <text x="217" y="90" class="lbl f-ink">VERTEX · MAX</text>
+            <text x="300" y="232" class="lbl f-ink2">ROOT</text>
+            <text x="374" y="226" class="lbl f-ink3" text-anchor="end">x</text><text x="78" y="36" class="lbl f-ink3">y</text>
+            <text x="24" y="284" class="lbl f-ink3">f(x) = −x² + 4</text>
+          </svg>
+        </div>
+        <div class="motif-b"><span class="mn">01</span><h3>Coordinate hairlines</h3><p>1 px axes, ticks and a faint grid. A quiet nod to math that frames layouts and charts. Pink marks the answer, cyan marks the root.</p></div>
+      </article>
+
+      <!-- 2 · Badge + pills -->
+      <article class="motif rv" style="--d:.08s">
+        <div class="exp" data-name="motif-2-badge-and-pills">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Circular badge with orbit ring and exam pill tags" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="130" cy="150" r="124" class="s-faint" stroke-width="1"/>
+            <circle cx="130" cy="150" r="96" class="s-line" stroke-width="1" stroke-dasharray="2 5"/>
+            <g data-mark="auto" transform="translate(70 90) scale(.6)"></g>
+            <circle cx="203.5" cy="88.3" r="5" class="f-cyan"/><circle cx="203.5" cy="88.3" r="10" fill="none" class="s-cyan" stroke-opacity=".35"/>
+            <g class="ui" font-size="11.5" font-weight="600" letter-spacing="1.4">
+              <rect x="262" y="76" width="108" height="32" rx="16" class="f-ink"/>
+              <text x="316" y="96.5" text-anchor="middle" class="f-bg">SAT</text>
+              <rect x="262.5" y="120.5" width="107" height="31" rx="15.5" class="s-line f-bg" stroke-width="1"/>
+              <text x="316" y="140.5" text-anchor="middle" class="f-ink">ОРТ</text>
+              <rect x="262.5" y="164.5" width="107" height="31" rx="15.5" class="s-line f-bg" stroke-width="1"/>
+              <circle cx="280" cy="180" r="3.5" class="f-pink"/>
+              <text x="323" y="184.5" text-anchor="middle" class="f-ink">ЕГЭ</text>
+              <rect x="262.5" y="208.5" width="107" height="31" rx="15.5" class="s-line f-bg" stroke-width="1"/>
+              <circle cx="280" cy="224" r="3.5" class="f-green"/>
+              <text x="326" y="228.5" text-anchor="middle" class="f-ink">LIVE NOW</text>
+            </g>
+          </svg>
+        </div>
+        <div class="motif-b"><span class="mn">02</span><h3>Badge &amp; pill framing</h3><p>The circle is the brand’s only container. Orbit rings frame it; pill tags carry exam names and states. Green appears only for a live or active status.</p></div>
+      </article>
+
+      <!-- 3 · Sparks -->
+      <article class="motif rv">
+        <div class="exp" data-name="motif-3-spark-markers">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Four-point spark and focus markers" xmlns="http://www.w3.org/2000/svg">
+            <path d="M128 98V78H148M252 78H272V98M272 202V222H252M148 222H128V202" class="s-ink3" stroke-width="1"/>
+            <path d="M200 86Q200 150 264 150Q200 150 200 214Q200 150 136 150Q200 150 200 86Z" class="f-pink"/>
+            <path d="M300 58Q300 80 322 80Q300 80 300 102Q300 80 278 80Q300 80 300 58Z" class="f-cyan"/>
+            <path d="M96 206Q96 222 112 222Q96 222 96 238Q96 222 80 222Q96 222 96 206Z" class="s-ink2" stroke-width="1.2"/>
+            <path d="M322 232Q322 244 334 244Q322 244 322 256Q322 244 310 244Q322 244 322 232Z" class="s-cyan" fill="none" stroke-width="1.2"/>
+            <g class="s-faint" stroke-width="1"><path d="M60 70h12M66 64v12M340 150h12M346 144v12M84 150h12M90 144v12"/></g>
+            <text x="24" y="284" class="lbl f-ink3">4-POINT SPARK · CONCAVE · NO FILL GRADIENT</text>
+          </svg>
+        </div>
+        <div class="motif-b"><span class="mn">03</span><h3>Spark &amp; focus markers</h3><p>A concave four-point spark marks the single most important thing on a surface. Corner brackets say “look here”. One pink spark per view.</p></div>
+      </article>
+
+      <!-- 4 · Bento -->
+      <article class="motif rv" style="--d:.08s">
+        <div class="exp" data-name="motif-4-bento-grid">
+          <svg viewBox="0 0 400 300" role="img" aria-label="Modular bento card grid with one-pixel borders" xmlns="http://www.w3.org/2000/svg">
+            <g class="f-bg s-line" stroke-width="1">
+              <rect x="20.5" y="20.5" width="170" height="120" rx="12"/><rect x="200.5" y="20.5" width="80" height="56" rx="12"/><rect x="290.5" y="20.5" width="90" height="56" rx="12"/>
+              <rect x="200.5" y="86.5" width="180" height="54" rx="12"/><rect x="20.5" y="150.5" width="110" height="130" rx="12"/><rect x="140.5" y="150.5" width="240" height="130" rx="12"/>
+            </g>
+            <text x="38" y="46" class="lbl f-ink3">SAT MATH</text>
+            <text x="38" y="96" class="disp f-ink" font-size="42" letter-spacing="-1.5">1490</text>
+            <text x="38" y="119" class="ui f-ink2" font-size="10.5">Estimated score</text>
+            <g class="f-ink3" opacity=".5"><rect x="124" y="94" width="6" height="30" rx="1"/><rect x="136" y="86" width="6" height="38" rx="1"/><rect x="148" y="78" width="6" height="46" rx="1"/><rect x="160" y="70" width="6" height="54" rx="1"/></g>
+            <rect x="172" y="58" width="6" height="66" rx="1" class="f-pink"/>
+            <circle cx="240" cy="48" r="15" fill="none" class="s-line" stroke-width="3"/>
+            <circle cx="240" cy="48" r="15" fill="none" class="s-cyan" stroke-width="3" stroke-dasharray="66 95" transform="rotate(-90 240 48)"/>
+            <g class="ui" font-size="9" font-weight="600" letter-spacing="1"><rect x="300.5" y="30.5" width="34" height="16" rx="8" class="s-line" fill="none"/><text x="317.5" y="42" text-anchor="middle" class="f-ink2">SAT</text>
+              <rect x="340.5" y="30.5" width="30" height="16" rx="8" class="s-line" fill="none"/><text x="355.5" y="42" text-anchor="middle" class="f-ink2">ОРТ</text>
+              <rect x="300.5" y="52.5" width="40" height="16" rx="8" class="s-line" fill="none"/><circle cx="310" cy="60.5" r="2.5" class="f-pink"/><text x="326" y="64" text-anchor="middle" class="f-ink2">ЕГЭ</text></g>
+            <text x="214" y="104" class="lbl f-ink3">WEEKLY</text>
+            <polyline points="214,128 244,121 274,125 304,112 334,115 364,100" class="s-ink2" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+            <circle cx="364" cy="100" r="3.5" class="f-pink"/>
+            <circle cx="75" cy="200" r="30" fill="none" class="s-line" stroke-width="5"/>
+            <circle cx="75" cy="200" r="30" fill="none" class="s-cyan" stroke-width="5" stroke-dasharray="132 189" transform="rotate(-90 75 200)"/>
+            <text x="75" y="206" text-anchor="middle" class="disp f-ink" font-size="17">72%</text>
+            <text x="75" y="258" text-anchor="middle" class="lbl f-ink3">GOAL</text>
+            <g class="ui" font-size="11"><text x="160" y="182" class="f-ink2">Algebra</text><text x="160" y="216" class="f-ink2">Geometry</text><text x="160" y="250" class="f-ink2">Data analysis</text></g>
+            <g class="f-ink3" opacity=".25"><rect x="260" y="178" width="100" height="4" rx="2"/><rect x="260" y="212" width="100" height="4" rx="2"/><rect x="260" y="246" width="100" height="4" rx="2"/></g>
+            <rect x="260" y="178" width="84" height="4" rx="2" class="f-cyan"/><rect x="260" y="212" width="58" height="4" rx="2" class="f-ink2"/><rect x="260" y="246" width="72" height="4" rx="2" class="f-ink2"/>
+          </svg>
+        </div>
+        <div class="motif-b"><span class="mn">04</span><h3>Modular bento grids</h3><p>Content lives in modular cards with 1 px low-contrast borders and 12 px radii. Dense data, calm surface. One accent per card, at most.</p></div>
+      </article>
+    </div>
+
+    <div class="sub-h"><h3>Accent as signal</h3><p>Pink and cyan never decorate. They point.</p></div>
+    <div class="accent-demo rv">
+      <div class="chart exp" data-name="accent-signal-chart">
+        <svg viewBox="0 0 1000 380" role="img" aria-label="Line chart where every element is neutral except one pink data point and one cyan target line" xmlns="http://www.w3.org/2000/svg">
+          <g class="s-faint" stroke-width="1"><path d="M60 71.1H960M60 133.3H960M60 195.6H960M60 257.8H960"/></g>
+          <g class="s-line" stroke-width="1"><path d="M60 320H960M60 320V30"/></g>
+          <g class="lbl f-ink3" text-anchor="end"><text x="50" y="74">1500</text><text x="50" y="136">1400</text><text x="50" y="199">1300</text><text x="50" y="261">1200</text><text x="50" y="323">1100</text></g>
+          <g class="lbl f-ink3" text-anchor="middle"><text x="80" y="346">W1</text><text x="156.4" y="346">W2</text><text x="232.7" y="346">W3</text><text x="309.1" y="346">W4</text><text x="385.5" y="346">W5</text><text x="461.8" y="346">W6</text><text x="538.2" y="346">W7</text><text x="614.5" y="346">W8</text><text x="690.9" y="346">W9</text><text x="767.3" y="346">W10</text><text x="843.6" y="346">W11</text><text x="920" y="346">W12</text></g>
+          <line x1="60" y1="102.2" x2="960" y2="102.2" class="s-cyan" stroke-width="1" stroke-dasharray="5 5"/>
+          <text x="956" y="94" class="lbl f-ink2" text-anchor="end">TARGET 1450</text>
+          <polyline points="80,270.2 156.4,251.6 232.7,260.9 309.1,220.4 385.5,201.8 461.8,189.3 538.2,158.2 614.5,167.6 690.9,127.1 767.3,108.4 843.6,89.8 920,77.3" class="s-ink2" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+          <g class="f-bg s-ink2" stroke-width="1.2"><circle cx="80" cy="270.2" r="2.8"/><circle cx="156.4" cy="251.6" r="2.8"/><circle cx="232.7" cy="260.9" r="2.8"/><circle cx="309.1" cy="220.4" r="2.8"/><circle cx="385.5" cy="201.8" r="2.8"/><circle cx="461.8" cy="189.3" r="2.8"/><circle cx="538.2" cy="158.2" r="2.8"/><circle cx="614.5" cy="167.6" r="2.8"/><circle cx="690.9" cy="127.1" r="2.8"/><circle cx="767.3" cy="108.4" r="2.8"/><circle cx="843.6" cy="89.8" r="2.8"/></g>
+          <circle cx="920" cy="77.3" r="12" fill="none" class="s-pink" stroke-opacity=".35"/><circle cx="920" cy="77.3" r="5.5" class="f-pink"/>
+          <path d="M892 52L913 69" class="s-pink" stroke-width="1"/>
+          <rect x="784.5" y="20.5" width="108" height="36" rx="8" class="f-bg s-line" stroke-width="1"/>
+          <text x="798" y="35" class="lbl f-ink3">MOCK 12</text>
+          <text x="798" y="51" class="disp f-ink" font-size="15">1490 pts</text>
+        </svg>
+      </div>
+      <div class="rules">
+        <h3>One point of color per view.</h3>
+        <div class="rule"><i style="background:var(--pink)"></i><div><b>Pink marks the result</b>The single data point, answer or milestone the viewer must see.</div></div>
+        <div class="rule"><i style="background:var(--cyan)"></i><div><b>Cyan marks the reference</b>Targets, goals, progress and guides. Always a line or an arc, never a fill block.</div></div>
+        <div class="rule"><i style="background:var(--ink-3)"></i><div><b>Everything else stays neutral</b>Hairlines, labels and series in ink at 40 to 66% opacity.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===========================================  07 DIGITAL + SOCIAL  ============================================== -->
+<section class="chapter" id="ch7" data-title="Digital &amp; Social" aria-label="Chapter 07 — Digital Product &amp; Social System">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">07</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Digital Product &amp; Social</h2>
+        <p class="ch-lede">The same calm system on a phone screen and a profile grid: soft-black surfaces, one progress ring, one green action, and posters that alternate dark and light.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 07 / 08</div>
+    </header>
+
+    <div class="ch7">
+      <div class="device-col">
+        <div class="phone exp rv" data-name="monday-mobile-dashboard">
+          <svg viewBox="0 0 400 820" role="img" aria-label="MONDAY mobile app: Math and Exam Prep dashboard with progress ring and green Start Trial button" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ph-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4A4C53"/><stop offset=".5" stop-color="#2A2C31"/><stop offset="1" stop-color="#3C3E45"/></linearGradient>
+              <radialGradient id="ph-glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#4CC9F0" stop-opacity=".13"/><stop offset=".6" stop-color="#FF4D9D" stop-opacity=".04"/><stop offset="1" stop-color="#121316" stop-opacity="0"/></radialGradient>
+              <clipPath id="ph-clip"><rect x="22" y="22" width="356" height="776" rx="46"/></clipPath>
+            </defs>
+            <rect x="2" y="168" width="4" height="46" rx="2" fill="#2A2C31"/><rect x="2" y="236" width="4" height="72" rx="2" fill="#2A2C31"/><rect x="394" y="262" width="4" height="104" rx="2" fill="#2A2C31"/>
+            <rect x="6" y="6" width="388" height="808" rx="62" fill="url(#ph-metal)"/>
+            <rect x="13" y="13" width="374" height="794" rx="55" fill="#050506"/>
+            <g clip-path="url(#ph-clip)">
+              <rect x="22" y="22" width="356" height="776" fill="#121316"/>
+              <circle cx="330" cy="130" r="200" fill="url(#ph-glow)"/>
+              <!-- status bar -->
+              <text x="54" y="55" class="ui" font-size="14" font-weight="600" fill="#F7F8FA">9:41</text>
+              <g fill="#F7F8FA"><rect x="292" y="50" width="3" height="4" rx="1"/><rect x="298" y="48" width="3" height="6" rx="1"/><rect x="304" y="46" width="3" height="8" rx="1"/><rect x="310" y="44" width="3" height="10" rx="1"/></g>
+              <rect x="326.5" y="44.5" width="26" height="12" rx="3.5" fill="none" stroke="#F7F8FA" stroke-opacity=".5"/><rect x="328.5" y="46.5" width="18" height="8" rx="2" fill="#F7F8FA"/><rect x="354" y="48.5" width="2" height="4" rx="1" fill="#F7F8FA" fill-opacity=".5"/>
+              <!-- header -->
+              <g data-mark="dark" transform="translate(40 92) scale(.16)"></g>
+              <text x="82" y="104" class="ui" font-size="11" fill="#F7F8FA" fill-opacity=".55">Welcome back</text>
+              <text x="82" y="121" class="ui" font-size="15" font-weight="600" fill="#F7F8FA">Aruzhan</text>
+              <circle cx="338" cy="108" r="17" fill="none" stroke="#F7F8FA" stroke-opacity=".2"/>
+              <path d="M331 112h14l-1.8-2.6v-3.9a5.2 5.2 0 0 0-10.4 0v3.9ZM336 114.5a2 2 0 0 0 4 0" fill="none" stroke="#F7F8FA" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="344.5" cy="99.5" r="3" fill="#FF4D9D"/>
+              <!-- headline -->
+              <text x="38" y="178" class="disp" font-size="42" fill="#F7F8FA" letter-spacing="-1.5">Math &amp;</text>
+              <text x="38" y="222" class="disp" font-size="42" fill="#F7F8FA" letter-spacing="-1.5">Exam Prep<tspan fill="#FF4D9D">.</tspan></text>
+              <text x="38" y="252" class="ui" font-size="13" fill="#F7F8FA" fill-opacity=".62">SAT · ОРТ · ЕГЭ. Online and offline.</text>
+              <text x="38" y="270" class="ui" font-size="13" fill="#F7F8FA" fill-opacity=".62">Join 15,000+ students.</text>
+              <!-- progress card -->
+              <rect x="38.5" y="290.5" width="323" height="188" rx="24" fill="#1A1C21" stroke="#F7F8FA" stroke-opacity=".1"/>
+              <circle cx="116" cy="384" r="50" fill="none" stroke="#F7F8FA" stroke-opacity=".1" stroke-width="10"/>
+              <circle cx="116" cy="384" r="50" fill="none" stroke="#4CC9F0" stroke-width="10" stroke-dasharray="213.6 314.2" transform="rotate(-90 116 384)"/>
+              <circle cx="116" cy="384" r="50" fill="none" stroke="#FF4D9D" stroke-width="10" stroke-dasharray="44 314.2" stroke-dashoffset="-217.6" transform="rotate(-90 116 384)"/>
+              <text x="116" y="393" class="disp" font-size="26" fill="#F7F8FA" text-anchor="middle" letter-spacing="-.8">82%</text>
+              <text x="116" y="407" class="ui" font-size="7.5" font-weight="600" fill="#F7F8FA" fill-opacity=".5" text-anchor="middle" letter-spacing="1.4">WEEKLY GOAL</text>
+              <text x="196" y="346" class="ui" font-size="9" font-weight="600" fill="#F7F8FA" fill-opacity=".45" letter-spacing="1.6">THIS WEEK</text>
+              <text x="196" y="372" class="ui" font-size="15" font-weight="600" fill="#F7F8FA">9 of 11 lessons</text>
+              <circle cx="200" cy="394" r="3.5" fill="#4CC9F0"/><text x="211" y="398" class="ui" font-size="11" fill="#F7F8FA" fill-opacity=".72">Practice &#160;68%</text>
+              <circle cx="200" cy="414" r="3.5" fill="#FF4D9D"/><text x="211" y="418" class="ui" font-size="11" fill="#F7F8FA" fill-opacity=".72">Review &#160;&#160;14%</text>
+              <line x1="196" y1="434" x2="342" y2="434" stroke="#F7F8FA" stroke-opacity=".1"/>
+              <text x="196" y="454" class="ui" font-size="10.5" fill="#F7F8FA" fill-opacity=".5">Next</text>
+              <text x="232" y="454" class="ui" font-size="10.5" font-weight="500" fill="#F7F8FA" fill-opacity=".9">Algebra II · 18:00</text>
+              <!-- bento row -->
+              <rect x="38.5" y="494.5" width="157" height="84" rx="20" fill="#1A1C21" stroke="#F7F8FA" stroke-opacity=".1"/>
+              <text x="54" y="515" class="ui" font-size="8.5" font-weight="600" fill="#F7F8FA" fill-opacity=".45" letter-spacing="1.4">SAT MOCK 3</text>
+              <text x="54" y="550" class="disp" font-size="32" fill="#F7F8FA" letter-spacing="-1">1490</text>
+              <text x="54" y="568" class="ui" font-size="10" fill="#F7F8FA" fill-opacity=".55">+210 since start</text>
+              <rect x="206.5" y="494.5" width="155" height="84" rx="20" fill="#1A1C21" stroke="#F7F8FA" stroke-opacity=".1"/>
+              <text x="222" y="515" class="ui" font-size="8.5" font-weight="600" fill="#F7F8FA" fill-opacity=".45" letter-spacing="1.4">STREAK</text>
+              <text x="222" y="550" class="disp" font-size="32" fill="#F7F8FA" letter-spacing="-1">12</text>
+              <text x="262" y="550" class="ui" font-size="11" fill="#F7F8FA" fill-opacity=".55">days</text>
+              <g fill="#F7F8FA" fill-opacity=".85"><circle cx="225" cy="566" r="3.5"/><circle cx="241" cy="566" r="3.5"/><circle cx="257" cy="566" r="3.5"/><circle cx="273" cy="566" r="3.5"/><circle cx="289" cy="566" r="3.5"/><circle cx="305" cy="566" r="3.5"/></g><circle cx="321" cy="566" r="3.5" fill="#FF4D9D"/>
+              <!-- CTA -->
+              <rect x="38" y="598" width="324" height="56" rx="28" fill="#22C55E"/>
+              <text x="200" y="632" class="disp" font-size="17" fill="#07210F" text-anchor="middle">Start Trial</text>
+              <text x="200" y="680" class="ui" font-size="11" fill="#F7F8FA" fill-opacity=".5" text-anchor="middle">7 days free. No card required.</text>
+              <!-- tab bar -->
+              <rect x="38.5" y="706.5" width="323" height="56" rx="28" fill="#1A1C21" stroke="#F7F8FA" stroke-opacity=".1"/>
+              <g fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <g transform="translate(78.5 734)" stroke="#4CC9F0"><path d="M-9 1L0-8L9 1V9H-9Z"/></g>
+                <g transform="translate(159.5 734)" stroke="#F7F8FA" stroke-opacity=".5"><circle r="9"/><path d="M-2.5-4L4 0L-2.5 4Z"/></g>
+                <g transform="translate(240.5 734)" stroke="#F7F8FA" stroke-opacity=".5"><path d="M-9 8V-9M-9 8H9M-5 4L-1-1L3 2L8-6"/></g>
+                <g transform="translate(321.5 734)" stroke="#F7F8FA" stroke-opacity=".5"><circle cx="0" cy="-4" r="4"/><path d="M-8 9Q-8 2 0 2Q8 2 8 9"/></g>
+              </g>
+              <circle cx="78.5" cy="752" r="1.8" fill="#4CC9F0"/>
+              <rect x="140" y="781" width="120" height="4" rx="2" fill="#F7F8FA" fill-opacity=".55"/>
+            </g>
+            <rect x="150" y="34" width="100" height="28" rx="14" fill="#000"/>
+          </svg>
+        </div>
+        <div class="spec-note rv"><b>Mobile web / app · 390 × 844 pt</b><span>Dark mode first. 24 px side margins, 24 px card radius, 56 px pill CTA. Green is reserved for the one primary action per screen.</span></div>
+      </div>
+
+      <div>
+        <div class="ig rv">
+          <div class="ig-bar"><b>monday_edc</b><span class="cap">Instagram · Profile &amp; grid</span></div>
+          <div class="ig-top">
+            <div class="ig-av"><span class="lg" data-lg="mark:auto"></span></div>
+            <div class="ig-stats"><div><b>412</b><span>posts</span></div><div><b>15.2K</b><span>followers</span></div><div><b>38</b><span>following</span></div></div>
+          </div>
+          <div class="ig-bio">
+            <b>MONDAY · Math &amp; Exam Prep</b>
+            <span>SAT · ОРТ · ЕГЭ. Online &amp; offline.</span>
+            <span>15,000+ students. Precision, not noise.</span>
+            <span class="lnk">Start your free trial — link below</span>
+          </div>
+          <div class="ig-btns"><span class="pri">Follow</span><span>Message</span><span>Trial link</span></div>
+          <ul class="ig-hl" aria-label="Story highlights">
+            <li><span class="hl">SAT</span>SAT</li><li><span class="hl">ОРТ</span>ОРТ</li><li><span class="hl">ЕГЭ</span>ЕГЭ</li><li><span class="hl">+210</span>Results</li><li><span class="hl">15K</span>Community</li>
+          </ul>
+          <div class="ig-tabs">
+            <span class="on"><svg viewBox="0 0 18 18"><rect x="2" y="2" width="5" height="5"/><rect x="11" y="2" width="5" height="5"/><rect x="2" y="11" width="5" height="5"/><rect x="11" y="11" width="5" height="5"/></svg></span>
+            <span><svg viewBox="0 0 18 18"><rect x="2.5" y="2.5" width="13" height="13" rx="3"/><path d="M7.5 6.5L11.5 9L7.5 11.5Z"/></svg></span>
+            <span><svg viewBox="0 0 18 18"><circle cx="9" cy="7" r="3"/><path d="M3 16Q3 11 9 11Q15 11 15 16"/></svg></span>
+          </div>
+          <div class="ig-grid" id="igGrid"></div>
+          <div class="ig-spec"><span class="cap">Post 1080 × 1080</span><span class="cap">Carousel 1080 × 1350</span><span class="cap">Story 1080 × 1920</span><span class="cap">Dark / light cadence</span></div>
+        </div>
+        <div class="spec-note rv" style="margin-top:20px"><b>@monday_edc · alternating cadence</b><span>Typographic posters, exam-tip carousel covers and student milestone cards. Every post carries one accent: a pink point, or a cyan line.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================  08 MERCH & PRINT  ================================================ -->
+<section class="chapter" id="ch8" data-title="Merch &amp; Print" aria-label="Chapter 08 — Merch, Print &amp; Physical Touchpoints">
+  <div class="wrap">
+    <header class="ch-head">
+      <div class="ch-num rv">08</div>
+      <div class="rv" style="--d:.08s">
+        <h2 class="ch-title">Merch, Print &amp; Touchpoints</h2>
+        <p class="ch-lede">Three studio compositions, each with a 1:1 art-direction spec so a photographer or print vendor can reproduce them exactly. Soft light, matte materials, one mark.</p>
+      </div>
+      <div class="ch-meta cap rv" style="--d:.16s">Chapter 08 / 08</div>
+    </header>
+
+    <div class="merch">
+      <!-- 1 · BUSINESS CARDS -->
+      <article class="panel rv">
+        <div class="exp" data-name="merch-business-cards">
+          <svg viewBox="0 0 600 600" role="img" aria-label="Matte black and white business cards on a pale architectural surface" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="bc-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5E6E9"/><stop offset="1" stop-color="#C9CBCF"/></linearGradient>
+              <linearGradient id="bc-hairv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF4D9D"/><stop offset="1" stop-color="#4CC9F0"/></linearGradient>
+              <linearGradient id="bc-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".07"/><stop offset=".6" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+              <filter id="bc-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+            </defs>
+            <rect width="600" height="600" fill="url(#bc-bg)"/>
+            <polygon points="40,0 360,0 600,380 600,600 330,600" fill="#FFFFFF" fill-opacity=".34"/>
+            <polygon points="190,0 216,0 600,522 600,562" fill="#7C7F87" fill-opacity=".1"/>
+            <polygon points="300,0 322,0 600,420 600,452" fill="#7C7F87" fill-opacity=".07"/>
+            <path d="M0 118H600M0 478H600M300 478V600" fill="none" stroke="#000" stroke-opacity=".06"/>
+            <!-- white card -->
+            <g transform="translate(255 355) rotate(-12)">
+              <rect x="-118" y="-58" width="252" height="144" rx="5" fill="#000" fill-opacity=".3" filter="url(#bc-blur)"/>
+              <rect x="-126" y="-69" width="252" height="144" rx="5" fill="#BFC1C6"/>
+              <rect x="-126" y="-72" width="252" height="144" rx="5" fill="#FAFAFB"/>
+              <g data-mark="light" transform="translate(-102 -54) scale(.16)"></g>
+              <text x="-102" y="24" class="disp" font-size="17" fill="#141518" letter-spacing="-.4">Dana Omarova</text>
+              <text x="-102" y="40" class="ui" font-size="8.5" fill="#141518" fill-opacity=".6">Lead Mathematics Instructor</text>
+              <text x="-102" y="57" class="ui" font-size="7.5" font-weight="600" fill="#141518" fill-opacity=".5" letter-spacing="1.2">@MONDAY_EDC</text>
+              <text x="110" y="57" class="ui" font-size="7.5" font-weight="600" fill="#141518" fill-opacity=".5" letter-spacing="1.2" text-anchor="end">SAT · ОРТ · ЕГЭ</text>
+              <rect x="106" y="-54" width="1.5" height="62" fill="url(#bc-hairv)"/>
+            </g>
+            <!-- black card -->
+            <g transform="translate(352 262) rotate(14)">
+              <rect x="-116" y="-56" width="252" height="144" rx="5" fill="#000" fill-opacity=".38" filter="url(#bc-blur)"/>
+              <rect x="-126" y="-69" width="252" height="144" rx="5" fill="#050506"/>
+              <rect x="-126" y="-72" width="252" height="144" rx="5" fill="#141518"/>
+              <rect x="-126" y="-72" width="252" height="144" rx="5" fill="url(#bc-sheen)"/>
+              <rect x="-125.5" y="-71.5" width="251" height="143" rx="4.5" fill="none" stroke="#F7F8FA" stroke-opacity=".08"/>
+              <g data-mark="dark" transform="translate(-47 -52) scale(.47)"></g>
+              <text x="0" y="55" class="ui" font-size="7" font-weight="600" fill="#F7F8FA" fill-opacity=".45" letter-spacing="2.6" text-anchor="middle">MATH &amp; EXAM PREP</text>
+            </g>
+          </svg>
+        </div>
+        <div class="panel-b">
+          <h3><span>01</span>Business cards</h3>
+          <dl>
+            <div><dt>Format</dt><dd>1:1 · 3000 × 3000 px · sRGB</dd></div>
+            <div><dt>Stock</dt><dd>Two cards, 3.5 × 2 in. Matte soft-touch #141518 and bright uncoated white.</dd></div>
+            <div><dt>Surface</dt><dd>Pale architectural concrete, #D9DADD, with one visible seam.</dd></div>
+            <div><dt>Light</dt><dd>Single window source from top-left, 5600 K, soft diagonal shadows.</dd></div>
+            <div><dt>Layout</dt><dd>Cards at −12° and +14°, about 30% overlap. Mark centered on black; name set in Raptor V3.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- 2 · TEE + CAP -->
+      <article class="panel rv" style="--d:.08s">
+        <div class="exp" data-name="merch-tee-and-cap">
+          <svg viewBox="0 0 600 600" role="img" aria-label="Matte white heavyweight tee, back view, with monochrome MONDAY mark and a black structured cap" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="te-bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#EBECEE"/><stop offset="1" stop-color="#D3D5D9"/></linearGradient>
+              <linearGradient id="te-body" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#DCDDE0"/><stop offset=".2" stop-color="#F2F2F3"/><stop offset=".5" stop-color="#FAFAFA"/><stop offset=".8" stop-color="#F0F0F2"/><stop offset="1" stop-color="#D8D9DD"/></linearGradient>
+              <linearGradient id="cap-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2C2D32"/><stop offset="1" stop-color="#0F1012"/></linearGradient>
+              <filter id="te-blur" x="-30%" y="-80%" width="160%" height="260%"><feGaussianBlur stdDeviation="10"/></filter>
+            </defs>
+            <rect width="600" height="600" fill="url(#te-bg)"/>
+            <polygon points="0,0 250,0 600,420 600,600 0,600" fill="#FFFFFF" fill-opacity=".22"/>
+            <g transform="translate(6 18) scale(.82)">
+              <ellipse cx="300" cy="528" rx="200" ry="16" fill="#000" fill-opacity=".22" filter="url(#te-blur)"/>
+              <path d="M245 100Q300 120 355 100L430 125L492 205L445 238L420 218L426 520H174L180 218L155 238L108 205L170 125Z" fill="url(#te-body)" stroke="#EDEEEF" stroke-width="6" stroke-linejoin="round"/>
+              <path d="M170 125Q184 172 180 218M430 125Q416 172 420 218" fill="none" stroke="#000" stroke-opacity=".09" stroke-width="1.5"/>
+              <path d="M232 340Q252 410 238 505" fill="none" stroke="#000" stroke-opacity=".035" stroke-width="22" stroke-linecap="round"/>
+              <path d="M372 300Q360 390 374 505" fill="none" stroke="#000" stroke-opacity=".03" stroke-width="22" stroke-linecap="round"/>
+              <path d="M245 100Q300 122 355 100" fill="none" stroke="#D3D4D8" stroke-width="7" stroke-linecap="round"/>
+              <path d="M248 97Q300 117 352 97" fill="none" stroke="#FFFFFF" stroke-opacity=".8" stroke-width="1.5"/>
+              <path d="M174 506H426" stroke="#000" stroke-opacity=".08"/><path d="M174 509H426" stroke="#FFF" stroke-opacity=".7"/>
+              <g data-mark="light" transform="translate(250 166) scale(.5)"></g>
+              <text x="300" y="292" class="ui" font-size="7" font-weight="600" fill="#141518" fill-opacity=".62" text-anchor="middle" letter-spacing="2.2">(0, 0) · MONDAY EDC · 2026</text>
+            </g>
+            <!-- structured cap -->
+            <ellipse cx="472" cy="552" rx="106" ry="11" fill="#000" fill-opacity=".28" filter="url(#te-blur)"/>
+            <path d="M382 488C376 412 420 388 470 388C520 388 564 412 558 488Q470 508 382 488Z" fill="url(#cap-g)"/>
+            <path d="M470 390V500M424 396Q412 450 420 494M516 396Q528 450 520 494" fill="none" stroke="#000" stroke-opacity=".55"/>
+            <circle cx="470" cy="389" r="4.5" fill="#1D1E22" stroke="#000" stroke-opacity=".6"/>
+            <path d="M364 490Q470 526 576 490Q566 546 470 552Q374 546 364 490Z" fill="#0F1012"/>
+            <path d="M368 492Q470 526 572 492" fill="none" stroke="#FFF" stroke-opacity=".12"/>
+            <path d="M374 510Q470 540 566 510" fill="none" stroke="#FFF" stroke-opacity=".07" stroke-dasharray="2 3"/>
+            <g data-mark="dark" transform="translate(452 430) scale(.18)"></g>
+          </svg>
+        </div>
+        <div class="panel-b">
+          <h3><span>02</span>Heavyweight tee &amp; cap</h3>
+          <dl>
+            <div><dt>Format</dt><dd>1:1 · 3000 × 3000 px · sRGB</dd></div>
+            <div><dt>Garment</dt><dd>Matte white 280 gsm tee, back view. Black 6-panel structured cap, front view.</dd></div>
+            <div><dt>Print</dt><dd>Monochrome #141518 mark, 26 cm wide, centered 8 cm below the collar. Caption in Inter 600, 6 pt.</dd></div>
+            <div><dt>Surface</dt><dd>Seamless cool-gray cyc, #E4E5E8, soft floor shadow.</dd></div>
+            <div><dt>Layout</dt><dd>Tee left of center, cap lower right, 40 px minimum gap. No props.</dd></div>
+          </dl>
+        </div>
+      </article>
+
+      <!-- 3 · ID + LANYARD -->
+      <article class="panel rv" style="--d:.16s">
+        <div class="exp" data-name="merch-id-card-lanyard">
+          <svg viewBox="0 0 600 600" role="img" aria-label="Matte black ID card on a woven black lanyard with pink and cyan clip hardware" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ln-bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#DEDFE2"/><stop offset="1" stop-color="#C8CACE"/></linearGradient>
+              <linearGradient id="ln-hair" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FF4D9D"/><stop offset="1" stop-color="#4CC9F0"/></linearGradient>
+              <linearGradient id="ln-metal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E4E5E8"/><stop offset=".5" stop-color="#9FA2AA"/><stop offset="1" stop-color="#D2D4D9"/></linearGradient>
+              <linearGradient id="ln-sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".07"/><stop offset=".55" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient>
+              <pattern id="ln-weave" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="0" y1="0" x2="0" y2="4" stroke="#FFFFFF" stroke-opacity=".09" stroke-width="1.2"/></pattern>
+              <filter id="ln-blur" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="9"/></filter>
+            </defs>
+            <rect width="600" height="600" fill="url(#ln-bg)"/>
+            <polygon points="0,120 600,0 600,260 0,520" fill="#FFFFFF" fill-opacity=".26"/>
+            <!-- strap shadows -->
+            <g fill="#000" fill-opacity=".22" filter="url(#ln-blur)"><polygon points="229,4 255,4 325,236 299,236"/><polygon points="395,4 369,4 299,236 325,236"/></g>
+            <!-- straps -->
+            <g>
+              <polygon points="217,-10 243,-10 313,224 287,224" fill="#17181B"/><polygon points="217,-10 243,-10 313,224 287,224" fill="url(#ln-weave)" stroke="#FFFFFF" stroke-opacity=".06"/>
+              <polygon points="383,-10 357,-10 287,224 313,224" fill="#17181B"/><polygon points="383,-10 357,-10 287,224 313,224" fill="url(#ln-weave)" stroke="#FFFFFF" stroke-opacity=".06"/>
+            </g>
+            <!-- card shadow + card -->
+            <rect x="225" y="308" width="170" height="272" rx="16" fill="#000" fill-opacity=".35" filter="url(#ln-blur)"/>
+            <rect x="215" y="292" width="170" height="272" rx="16" fill="#050506"/>
+            <rect x="215" y="290" width="170" height="272" rx="16" fill="#141518"/>
+            <rect x="215" y="290" width="170" height="272" rx="16" fill="url(#ln-sheen)"/>
+            <rect x="215.5" y="290.5" width="169" height="271" rx="15.5" fill="none" stroke="#F7F8FA" stroke-opacity=".08"/>
+            <rect x="283" y="299" width="34" height="9" rx="4.5" fill="#C9CBCF"/>
+            <text x="300" y="334" class="ui" font-size="7" font-weight="600" fill="#F7F8FA" fill-opacity=".45" text-anchor="middle" letter-spacing="3">STUDENT ID</text>
+            <g data-mark="dark" transform="translate(274 346) scale(.26)"></g>
+            <circle cx="300" cy="448" r="32" fill="#1A1C21" stroke="#F7F8FA" stroke-opacity=".22"/>
+            <circle cx="300" cy="440" r="9" fill="none" stroke="#F7F8FA" stroke-opacity=".35"/>
+            <path d="M283 472Q283 457 300 457Q317 457 317 472" fill="none" stroke="#F7F8FA" stroke-opacity=".35"/>
+            <text x="300" y="508" class="disp" font-size="16" fill="#F7F8FA" text-anchor="middle" letter-spacing="-.3">Aruzhan T.</text>
+            <text x="300" y="523" class="ui" font-size="8" fill="#F7F8FA" fill-opacity=".58" text-anchor="middle">SAT Intensive · Group 04</text>
+            <text x="300" y="539" class="ui" font-size="7" font-weight="500" fill="#F7F8FA" fill-opacity=".4" text-anchor="middle" letter-spacing="2">MND-2026-04817</text>
+            <rect x="240" y="548" width="120" height="2" fill="url(#ln-hair)"/>
+            <!-- hardware -->
+            <rect x="288" y="250" width="24" height="58" rx="12" fill="none" stroke="url(#ln-metal)" stroke-width="3.5"/>
+            <rect x="281" y="212" width="38" height="36" rx="8" fill="url(#ln-metal)"/>
+            <rect x="281" y="221" width="38" height="2.5" fill="#FF4D9D"/><rect x="281" y="226.5" width="38" height="2.5" fill="#4CC9F0"/>
+            <rect x="281.5" y="212.5" width="37" height="35" rx="7.5" fill="none" stroke="#FFFFFF" stroke-opacity=".5"/>
+            <circle cx="300" cy="240" r="3" fill="#6C6F77"/>
+          </svg>
+        </div>
+        <div class="panel-b">
+          <h3><span>03</span>Staff / student ID</h3>
+          <dl>
+            <div><dt>Format</dt><dd>1:1 · 3000 × 3000 px · sRGB</dd></div>
+            <div><dt>Card</dt><dd>CR80 portrait, 54 × 86 mm, matte soft-touch #141518, 3 mm radius.</dd></div>
+            <div><dt>Lanyard</dt><dd>15 mm woven black polyester, brushed-steel clip with pink and cyan 1 mm inlays.</dd></div>
+            <div><dt>Surface</dt><dd>Light neutral stone, #D5D7DA, overhead flat-lay.</dd></div>
+            <div><dt>Layout</dt><dd>Card centered, lanyard entering at the top edge in a V, 15% empty margin all around.</dd></div>
+          </dl>
+        </div>
+      </article>
+    </div>
+
+    <footer class="foot">
+      <div class="foot-l"><span class="lg" data-lg="mark:auto"></span><p>MONDAY (@monday_edc) · Demo Brand Book, Edition 2026.<br>Prototype for review. Use ← → or 1–8 to move between chapters, T to switch theme.</p></div>
+      <a href="#ch1">Back to cover</a>
+    </footer>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"><i></i><span id="toastTxt">Copied</span></div>
+<script src="app.js"></script>
+</body>
+</html>

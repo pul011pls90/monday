@@ -61,6 +61,9 @@ def _exam():
 def onboarding():
     if current_user.role != "student":
         return redirect(url_for("auth.index"))
+    from .parent_consent import needs_minor_gate
+    if needs_minor_gate(current_user):
+        return redirect(url_for("auth.parent_consent"))
     profile = current_user.profile or StudentProfile(user=current_user)
     if request.method == "POST":
         exam = request.form.get("exam")
@@ -1745,6 +1748,12 @@ def _delete_account(user):
     user.is_blocked = True
     if user.profile:
         user.profile.grade = user.profile.region = user.profile.school = user.profile.country = None
+        user.profile.age = None
+        user.profile.parent_email = None
+        user.profile.parent_code_hash = None
+        user.profile.parent_code_expires_at = None
+        user.profile.parent_code_sent_at = None
+        user.profile.parent_code_attempts = 0
     for rec in StudentRecord.query.filter_by(student_user_id=user.id).all():
         rec.previous_student_user_id = user.id
         rec.student_user_id = None

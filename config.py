@@ -198,3 +198,16 @@ class Config:
     STRIPE_API_VERSION = os.environ.get("STRIPE_API_VERSION", "2024-06-20").strip() or "2024-06-20"
     STRIPE_WEBHOOK_TOLERANCE_SECONDS = int(os.environ.get("STRIPE_WEBHOOK_TOLERANCE_SECONDS", "300") or "300")
     STRIPE_TRIAL_DAYS = int(os.environ.get("STRIPE_TRIAL_DAYS", "0") or "0")
+
+    # Minor (<18) parental consent & 6-digit email OTP verification
+    MINOR_CONSENT_ENABLED = os.environ.get("MINOR_CONSENT_ENABLED", "1") == "1"
+    MINOR_CONSENT_IN_TESTING = False
+    PARENT_CODE_TTL_MINUTES = int(os.environ.get("PARENT_CODE_TTL_MINUTES", "15") or "15")
+    PARENT_CODE_MAX_ATTEMPTS = int(os.environ.get("PARENT_CODE_MAX_ATTEMPTS", "5") or "5")
+    PARENT_CODE_COOLDOWN_SECONDS = int(os.environ.get("PARENT_CODE_COOLDOWN_SECONDS", "60") or "60")
+    SMTP_HOST = os.environ.get("SMTP_HOST", "").strip()
+    SMTP_PORT = int(os.environ.get("SMTP_PORT", "587") or "587")
+    SMTP_USER = os.environ.get("SMTP_USER", "").strip()
+    SMTP_PASSWORD = os.environ.get("SMTP_PASSWORD", "").strip()
+    SMTP_USE_TLS = os.environ.get("SMTP_USE_TLS", "1") == "1"
+    SMTP_FROM_EMAIL = os.environ.get("SMTP_FROM_EMAIL", "noreply@monday.kg").strip() or "noreply@monday.kg"
