@@ -1,0 +1,594 @@
+{% extends "base.html" %}
+{% import "partials/macros.html" as ui with context %}
+{% set signup_ok = config.get('SELF_STUDY_SIGNUP_ENABLED') %}
+{% set start_url = url_for('auth.register') if signup_ok else url_for('auth.login') %}
+
+{% block title %}{{ seo_title or _('Monday Academy — системная подготовка к экзаменам по математике') }}{% endblock %}
+{% block body_class %}ma-body{% endblock %}
+
+{% block head %}
+  {% if seo_description %}<meta name="description" content="{{ seo_description }}">{% endif %}
+  {% if canonical_url %}<link rel="canonical" href="{{ canonical_url }}">{% endif %}
+  <meta property="og:title" content="{{ seo_title or _('Monday Academy — системная подготовка к экзаменам по математике') }}">
+  {% if seo_description %}<meta property="og:description" content="{{ seo_description }}">{% endif %}
+  {% if current_user.is_authenticated and current_user.is_admin and session.get('_adm_public_preview') %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/public.css') }}">
+  {% endif %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/landing-v2.css') }}">
+{% endblock %}
+
+{% block body %}
+{% if current_user.is_authenticated and current_user.is_admin and session.get('_adm_public_preview') %}
+<div class="pub-preview-bar" role="region" aria-label="{{ _('Предпросмотр публичного сайта') }}">
+  <div class="pub-preview-bar__inner">
+    <div class="pub-preview-bar__left">
+      <span class="tag tag--ok">{{ _("Демо-предпросмотр") }}</span>
+      <span class="small">{{ _("Режим просмотра нового сайта (виден только админу)") }}</span>
+    </div>
+    <nav class="pub-preview-bar__nav" aria-label="{{ _('Страницы предпросмотра') }}">
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='landing') }}">{{ _("О Monday (Главная)") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='about') }}">{{ _("О школе") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='question-bank') }}">{{ _("Банк вопросов") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='pricing') }}">{{ _("Тарифы") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='offline') }}">{{ _("Офлайн") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='online') }}">{{ _("Онлайн") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='faq') }}">{{ _("FAQ") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='contact') }}">{{ _("Контакты") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='terms') }}">{{ _("Условия") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='privacy') }}">{{ _("Приватность") }}</a>
+      <a class="btn btn--ghost btn--sm" href="{{ url_for('public_site.admin_preview', page='refund') }}">{{ _("Возврат") }}</a>
+    </nav>
+    <form method="post" action="{{ url_for('public_site.admin_preview_exit') }}" class="pub-preview-bar__exit">
+      {{ ui.csrf() }}
+      <button class="btn btn--primary btn--sm" type="submit">{{ _("← Вернуться в админку") }}</button>
+    </form>
+  </div>
+</div>
+{% endif %}
+{# ==========================================================================
+   TOP NAVIGATION BAR (Reference 2: Clean white bar, centered links, black pill CTA)
+   ========================================================================== #}
+<header class="ma-nav">
+  <div class="ma-container ma-nav__inner">
+    <a class="ma-brand" href="{{ url_for('auth.index') }}" aria-label="Monday Academy">
+      <span class="ma-brand__mark" aria-hidden="true">M</span>
+      <span class="ma-brand__word">MONDAY</span>
+      <span class="ma-brand__tag">ACADEMY</span>
+    </a>
+
+    <nav class="ma-nav__links" aria-label="{{ _('Основная навигация') }}">
+      <a class="ma-nav__link" href="#about">{{ _("О нас") }}</a>
+      <a class="ma-nav__link" href="#programs">{{ _("Программы") }}</a>
+      <a class="ma-nav__link" href="#tracks">{{ _("Видеокурсы") }}</a>
+      <a class="ma-nav__link" href="#pricing">{{ _("Тарифы") }}</a>
+      <a class="ma-nav__link" href="#footer">{{ _("Контакты") }}</a>
+    </nav>
+
+    <div class="ma-nav__right">
+      <form method="post" action="{{ url_for('auth.toggle_theme') }}">
+        {{ ui.csrf() }}
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <button class="ma-icon-btn" type="submit" aria-label="{{ _('Сменить тему') }}">
+          {{ ui.icon('moon' if THEME == 'light' else 'sun', 16) }}
+        </button>
+      </form>
+      <form method="post" action="{{ url_for('auth.set_language') }}">
+        {{ ui.csrf() }}
+        <input type="hidden" name="next" value="{{ request.full_path }}">
+        <label class="sr-only" for="ma-lang">{{ _("Язык") }}</label>
+        <select class="ma-lang-select" id="ma-lang" name="lang" data-autosubmit>
+          {% for code, label in LANGUAGES.items() %}
+            <option value="{{ code }}" {{ 'selected' if code == CURRENT_LANG }}>{{ code|upper }}</option>
+          {% endfor %}
+        </select>
+      </form>
+      <a class="ma-cta-pill ma-nav__cta" href="{{ start_url }}">{{ _("Начать обучение") }}</a>
+      <button class="ma-icon-btn ma-nav__burger" type="button" data-ma-burger aria-label="{{ _('Открыть меню') }}" aria-expanded="false" aria-controls="ma-mobile-drawer">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
+    </div>
+  </div>
+  <div class="ma-mobile-drawer" id="ma-mobile-drawer" hidden>
+    <div class="ma-container ma-mobile-drawer__inner">
+      <a class="ma-mobile-drawer__link" href="#about">{{ _("О нас") }}</a>
+      <a class="ma-mobile-drawer__link" href="#programs">{{ _("Программы") }}</a>
+      <a class="ma-mobile-drawer__link" href="#tracks">{{ _("Видеокурсы") }}</a>
+      <a class="ma-mobile-drawer__link" href="#pricing">{{ _("Тарифы") }}</a>
+      <a class="ma-mobile-drawer__link" href="#footer">{{ _("Контакты") }}</a>
+      <a class="ma-cta-pill ma-mobile-drawer__cta" href="{{ start_url }}">{{ _("Начать обучение") }}</a>
+    </div>
+  </div>
+</header>
+
+<main>
+{# ==========================================================================
+   CENTERED HERO + ORBITING STUDENT PHOTO CARDS + DUOLINGO-STYLE 3D ISOMETRIC SVGs
+   ========================================================================== #}
+<section class="ma-hero" aria-labelledby="ma-hero-h1">
+  <div class="ma-hero__stage">
+
+    {# Perimeter Orbiting Cards & Playful 3D Isometric SVG Icons #}
+    <div class="ma-orbit" aria-hidden="true">
+
+      {# 1. Main Left Student Portrait Card (student_1.jpg) #}
+      <div class="ma-photo-card ma-card--stu1">
+        <div class="ma-photo-card__media ma-photo-card__media--emerald">
+          <img src="{{ url_for('static', filename='img/students/student_1.jpg') }}" alt="{{ _('Ученик Monday Academy — ОРТ') }}" loading="eager">
+          <div class="ma-photo-fallback" aria-hidden="true">
+            <svg viewBox="0 0 120 140" width="92" height="108" fill="none">
+              <circle cx="60" cy="44" r="22" fill="#0A0A0A" opacity="0.88"/>
+              <path d="M22 126 C22 92 98 92 98 126" fill="#10B981"/>
+            </svg>
+            <span class="ma-photo-fallback__tag">ОРТ</span>
+          </div>
+        </div>
+        <span class="ma-card-pill"><span class="ma-dot ma-dot--emerald"></span>{{ _("ОРТ · Подготовка с нуля") }}</span>
+      </div>
+
+      {# 2. Upper-Left Secondary Card (Question Bank 1,200+) #}
+      <div class="ma-photo-card ma-card--bank">
+        <div class="ma-photo-card__media ma-photo-card__media--sky">
+          <svg viewBox="0 0 150 140" width="120" height="112" fill="none">
+            <rect x="22" y="20" width="106" height="96" rx="14" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
+            <rect x="34" y="34" width="44" height="8" rx="4" fill="#0A0A0A"/>
+            <rect x="34" y="50" width="82" height="6" rx="3" fill="#D4D4D8"/>
+            <rect x="34" y="64" width="68" height="6" rx="3" fill="#E4E4E7"/>
+            <rect x="34" y="82" width="82" height="20" rx="8" fill="#EFF6FF" stroke="#3B82F6" stroke-width="1.5"/>
+            <circle cx="48" cy="92" r="5" fill="#3B82F6"/>
+            <rect x="60" y="89" width="42" height="6" rx="3" fill="#18181B"/>
+          </svg>
+        </div>
+        <span class="ma-card-pill"><span class="ma-dot ma-dot--sky"></span>{{ _("База 1 200+ задач") }}</span>
+      </div>
+
+      {# 3. Lower-Left Secondary Card (Desmos & Solutions) #}
+      <div class="ma-photo-card ma-card--desmos">
+        <div class="ma-photo-card__media ma-photo-card__media--warm">
+          <svg viewBox="0 0 160 130" width="132" height="106" fill="none">
+            <rect x="14" y="14" width="132" height="102" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
+            <path d="M26 65 H134 M80 24 V106" stroke="#D4D4D8" stroke-width="1.5"/>
+            <path d="M32 96 Q80 12 128 96" stroke="#F43F5E" stroke-width="3" stroke-linecap="round"/>
+            <path d="M30 84 L130 34" stroke="#3B82F6" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="57" cy="70" r="4.5" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+            <circle cx="107" cy="45" r="4.5" fill="#0A0A0A" stroke="#FFFFFF" stroke-width="2"/>
+          </svg>
+        </div>
+        <span class="ma-card-pill"><span class="ma-dot ma-dot--coral"></span>{{ _("Desmos & разборы") }}</span>
+      </div>
+
+      {# 4. Main Right Student Portrait Card (student_2.jpg) #}
+      <div class="ma-photo-card ma-card--stu2">
+        <div class="ma-photo-card__media ma-photo-card__media--violet">
+          <img src="{{ url_for('static', filename='img/students/student_2.jpg') }}" alt="{{ _('Ученица Monday Academy — SAT') }}" loading="eager">
+          <div class="ma-photo-fallback" aria-hidden="true">
+            <svg viewBox="0 0 120 140" width="92" height="108" fill="none">
+              <circle cx="60" cy="44" r="22" fill="#0A0A0A" opacity="0.88"/>
+              <path d="M22 126 C22 92 98 92 98 126" fill="#8B5CF6"/>
+            </svg>
+            <span class="ma-photo-fallback__tag">SAT</span>
+          </div>
+        </div>
+        <span class="ma-card-pill"><span class="ma-dot ma-dot--violet"></span>{{ _("SAT · Видеокурс + тренажёр") }}</span>
+      </div>
+
+      {# 5. Lower-Right Secondary Card (AI Study Guide) #}
+      <div class="ma-photo-card ma-card--ai">
+        <div class="ma-photo-card__media ma-photo-card__media--emerald">
+          <svg viewBox="0 0 164 130" width="136" height="108" fill="none">
+            <rect x="14" y="16" width="136" height="98" rx="12" fill="#FFFFFF" stroke="#E4E4E7" stroke-width="2"/>
+            <rect x="26" y="30" width="76" height="14" rx="7" fill="#10B981"/>
+            <rect x="34" y="35" width="44" height="4" rx="2" fill="#FFFFFF"/>
+            <rect x="26" y="54" width="112" height="18" rx="8" fill="#FAFAFA" stroke="#E4E4E7"/>
+            <rect x="34" y="61" width="78" height="4" rx="2" fill="#71717A"/>
+            <rect x="26" y="80" width="112" height="22" rx="8" fill="#18181B"/>
+            <rect x="36" y="89" width="60" height="4" rx="2" fill="#FFFFFF"/>
+            <circle cx="122" cy="91" r="5" fill="#F59E0B"/>
+          </svg>
+        </div>
+        <span class="ma-card-pill"><span class="ma-dot ma-dot--gold"></span>{{ _("AI-наставник 24/7") }}</span>
+      </div>
+
+      {# --- 3D Isometric Duolingo-Style SVG Tiles & Objects (Reference 3) --- #}
+
+      {# 3D Tile 1: Violet π block #}
+      <svg class="ma-3d ma-3d--pi" viewBox="0 0 80 84" fill="none">
+        <rect x="6" y="14" width="68" height="62" rx="18" fill="#6D28D9"/>
+        <rect x="6" y="6" width="68" height="62" rx="18" fill="#8B5CF6"/>
+        <path d="M18 14 H62" stroke="#C4B5FD" stroke-width="3" stroke-linecap="round" opacity="0.65"/>
+        <text x="40" y="48" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="32">π</text>
+      </svg>
+
+      {# 3D Tile 2: Emerald ∑ block #}
+      <svg class="ma-3d ma-3d--sum" viewBox="0 0 80 84" fill="none">
+        <rect x="6" y="14" width="68" height="62" rx="18" fill="#047857"/>
+        <rect x="6" y="6" width="68" height="62" rx="18" fill="#10B981"/>
+        <path d="M18 14 H62" stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <text x="40" y="48" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="30">∑</text>
+      </svg>
+
+      {# 3D Tile 3: Sky-Blue A+ block #}
+      <svg class="ma-3d ma-3d--aplus" viewBox="0 0 80 84" fill="none">
+        <rect x="6" y="14" width="68" height="62" rx="18" fill="#1D4ED8"/>
+        <rect x="6" y="6" width="68" height="62" rx="18" fill="#3B82F6"/>
+        <path d="M18 14 H62" stroke="#BFDBFE" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <text x="40" y="46" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="25">A+</text>
+      </svg>
+
+      {# 3D Tile 4: Coral √x block #}
+      <svg class="ma-3d ma-3d--sqrt" viewBox="0 0 80 84" fill="none">
+        <rect x="6" y="14" width="68" height="62" rx="18" fill="#BE123C"/>
+        <rect x="6" y="6" width="68" height="62" rx="18" fill="#F43F5E"/>
+        <path d="M18 14 H62" stroke="#FECDD3" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+        <text x="40" y="47" text-anchor="middle" fill="#FFFFFF" font-family="Inter, sans-serif" font-weight="800" font-size="24">√x</text>
+      </svg>
+
+      {# 3D Object 5: Tilted Isometric Smartphone with green lesson progress bar #}
+      <svg class="ma-3d ma-3d--phone" viewBox="0 0 124 148" fill="none">
+        <g transform="rotate(-12 62 74)">
+          <rect x="24" y="16" width="76" height="122" rx="18" fill="#18181B"/>
+          <rect x="18" y="10" width="76" height="122" rx="18" fill="#27272A" stroke="#0A0A0A" stroke-width="2"/>
+          <rect x="24" y="18" width="64" height="106" rx="12" fill="#FFFFFF"/>
+          {# Green progress bar at top of phone screen #}
+          <rect x="32" y="28" width="48" height="7" rx="3.5" fill="#E4E4E7"/>
+          <rect x="32" y="28" width="34" height="7" rx="3.5" fill="#10B981"/>
+          {# 2x2 lesson tiles inside phone #}
+          <rect x="32" y="44" width="21" height="21" rx="6" fill="#EFF6FF"/>
+          <circle cx="42.5" cy="54.5" r="5" fill="#3B82F6"/>
+          <rect x="59" y="44" width="21" height="21" rx="6" fill="#FEF3C7"/>
+          <circle cx="69.5" cy="54.5" r="5" fill="#F59E0B"/>
+          <rect x="32" y="71" width="21" height="21" rx="6" fill="#F5F3FF"/>
+          <circle cx="42.5" cy="81.5" r="5" fill="#8B5CF6"/>
+          <rect x="59" y="71" width="21" height="21" rx="6" fill="#ECFDF5"/>
+          <path d="M65 81.5 L68.5 85 L74.5 78.5" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="32" y="102" width="48" height="12" rx="6" fill="#10B981"/>
+        </g>
+      </svg>
+
+      {# 3D Object 6: Floating Golden Crown #}
+      <svg class="ma-3d ma-3d--crown" viewBox="0 0 80 68" fill="none">
+        <path d="M12 52 L8 22 L28 34 L40 12 L52 34 L72 22 L68 52 C68 56 64 59 59 59 H21 C16 59 12 56 12 52 Z" fill="#D97706"/>
+        <path d="M12 46 L8 18 L28 30 L40 8 L52 30 L72 18 L68 46 C68 50 64 53 59 53 H21 C16 53 12 50 12 46 Z" fill="#F59E0B"/>
+        <circle cx="40" cy="8" r="4" fill="#FDE68A"/>
+        <circle cx="8" cy="18" r="3.5" fill="#FDE68A"/>
+        <circle cx="72" cy="18" r="3.5" fill="#FDE68A"/>
+        <rect x="22" y="42" width="36" height="5" rx="2.5" fill="#FEF3C7" opacity="0.8"/>
+      </svg>
+
+      {# 3D Object 7: Streak Flame #}
+      <svg class="ma-3d ma-3d--flame" viewBox="0 0 56 68" fill="none">
+        <path d="M28 6 C28 6 48 22 48 41 C48 53.5 39 62 28 62 C17 62 8 53.5 8 41 C8 31 14 23 18 19 C18 25 22 27 22 27 C20 18 28 6 28 6 Z" fill="#F97316"/>
+        <path d="M28 24 C28 24 39 34 39 44 C39 51 34 56 28 56 C22 56 17 51 17 44 C17 38 22 33 28 24 Z" fill="#FACC15"/>
+      </svg>
+
+      {# 3D Object 8: Faceted Blue & Mint Gems #}
+      <svg class="ma-3d ma-3d--gems" viewBox="0 0 72 78" fill="none">
+        <polygon points="24,8 40,22 24,44 8,22" fill="#3B82F6"/>
+        <polygon points="24,8 40,22 24,26" fill="#93C5FD"/>
+        <polygon points="24,26 40,22 24,44" fill="#1D4ED8"/>
+        <polygon points="50,36 64,48 50,68 36,48" fill="#10B981"/>
+        <polygon points="50,36 64,48 50,51" fill="#A7F3D0"/>
+        <polygon points="50,51 64,48 50,68" fill="#047857"/>
+      </svg>
+    </div>
+
+    {# Centered Hero Core #}
+    <div class="ma-hero__core">
+      <div class="ma-proof-pill">
+        <span class="ma-avatars" aria-hidden="true">
+          <span class="ma-avatar ma-avatar--1">А</span>
+          <span class="ma-avatar ma-avatar--2">Т</span>
+          <span class="ma-avatar ma-avatar--3">Д</span>
+        </span>
+        <span><strong>300+</strong> {{ _("активных учеников · ОРТ, SAT, CSCA, ЕГЭ, ЕНТ, ОГЭ") }}</span>
+      </div>
+
+      <h1 class="ma-hero__title" id="ma-hero-h1">
+        {{ _("Готовься системно.") }}<br>
+        {{ _("Поступай уверенно") }}<span class="ma-accent-dot">.</span>
+      </h1>
+
+      <p class="ma-hero__sub">
+        {{ _("Онлайн и офлайн академия подготовки к экзаменам: 1 200+ калиброванных задач, встроенный Desmos, структурированные видеокурсы и персональный AI-наставник.") }}
+      </p>
+
+      <div class="ma-hero__actions">
+        <a class="ma-cta-pill ma-cta-pill--lg" href="#programs">{{ _("Выбрать программу") }} &rarr;</a>
+        <a class="ma-play-link" href="#methodology">
+          <span class="ma-play-link__circle" aria-hidden="true">
+            <svg width="10" height="10" viewBox="0 0 12 12" fill="currentColor"><path d="M3 2.2v7.6L10 6z"/></svg>
+          </span>
+          <span>{{ _("Как устроена платформа") }}</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {# Bottom Hero 4-Column Hairline Index Strip (Reference 2: MN—01..MN—04) #}
+  <div class="ma-index-strip" id="methodology">
+    <div class="ma-container ma-index-grid">
+      <div class="ma-index-item">
+        <span class="ma-index-code">MN—01</span>
+        <h2 class="ma-index-title">{{ _("О платформе") }}</h2>
+        <p class="ma-index-desc">{{ _("Онлайн-тренажёр и занятия с преподавателями в Бишкеке работают в одной системе.") }}</p>
+      </div>
+      <div class="ma-index-item">
+        <span class="ma-index-code">MN—02</span>
+        <h2 class="ma-index-title">{{ _("Видео-трек") }}</h2>
+        <p class="ma-index-desc">{{ _("Короткие структурированные уроки по каждой теме с разбором типичных ловушек экзамена.") }}</p>
+      </div>
+      <div class="ma-index-item">
+        <span class="ma-index-code">MN—03</span>
+        <h2 class="ma-index-title">{{ _("Тренажёр + Desmos") }}</h2>
+        <p class="ma-index-desc">{{ _("1 200+ калиброванных задач, таймер реального экзамена и встроенный калькулятор Desmos.") }}</p>
+      </div>
+      <div class="ma-index-item">
+        <span class="ma-index-code">MN—04</span>
+        <h2 class="ma-index-title">{{ _("AI-наставник") }}</h2>
+        <p class="ma-index-desc">{{ _("Анализирует слабые темы, формирует маршрут повторения и даёт пошаговые подсказки.") }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ==========================================================================
+   WHO WE ARE — EDITORIAL ABOUT SECTION
+   ========================================================================== #}
+<section class="ma-section" id="about" aria-labelledby="ma-about-h">
+  <div class="ma-container ma-about-grid">
+    <div>
+      <span class="ma-eyebrow"><span class="ma-dot ma-dot--emerald"></span>{{ _("О Monday Academy") }}</span>
+      <h2 class="ma-h2" id="ma-about-h">{{ _("Академия математики, где дисциплина превращается в высокий балл.") }}</h2>
+      <p class="ma-lead">
+        {{ _("Мы объединили сильных преподавателей и современную платформу. Ученики готовятся по чёткой дорожной карте — от базовых формул до полных симуляций реального экзамена, онлайн или очно в Бишкеке.") }}
+      </p>
+    </div>
+
+    <div class="ma-metrics">
+      <div class="ma-metric">
+        <span class="ma-metric__val">1 200+</span>
+        <span class="ma-metric__lbl">{{ _("калиброванных задач с разборами") }}</span>
+      </div>
+      <div class="ma-metric">
+        <span class="ma-metric__val">6</span>
+        <span class="ma-metric__lbl">{{ _("экзаменационных направлений") }}</span>
+      </div>
+      <div class="ma-metric">
+        <span class="ma-metric__val">300+</span>
+        <span class="ma-metric__lbl">{{ _("активных учеников на платформе") }}</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ==========================================================================
+   EXAM TRACKS (ОРТ, SAT, CSCA, ЕГЭ, ЕНТ, ОГЭ)
+   ========================================================================== #}
+<section class="ma-section ma-section--tinted" id="programs" aria-labelledby="ma-tracks-h">
+  <div class="ma-container">
+    <div class="ma-section__head" id="tracks">
+      <div>
+        <span class="ma-eyebrow"><span class="ma-dot ma-dot--sky"></span>{{ _("Программы и видеокурсы") }}</span>
+        <h2 class="ma-h2" id="ma-tracks-h">{{ _("6 направлений подготовки") }}</h2>
+      </div>
+      <a class="ma-cta-pill" href="{{ start_url }}">{{ _("Попробовать бесплатно") }} &rarr;</a>
+    </div>
+
+    <div class="ma-tracks">
+      {% set tracks = [
+        ('ort', 'ОРТ', 'Кыргызстан', 'emerald', 'Логические сравнения, алгебра, геометрия и еженедельные пробные Monday Test.'),
+        ('sat', 'Digital SAT', 'США и мир', 'sky', '14 юнитов с нуля до 750+, встроенный Desmos, адаптивные модули и разборы.'),
+        ('csca', 'CSCA Math', 'Университеты Китая', 'coral', '48 задач за 60 минут без калькулятора: 4 официальных модуля и полная симуляция.'),
+        ('ege', 'ЕГЭ Профиль', 'Россия', 'violet', 'Первая и вторая часть: тригонометрия, стереометрия, параметры и логарифмы.'),
+        ('ent', 'ЕНТ', 'Казахстан', 'gold', 'Математическая грамотность и профильная математика по актуальному формату.'),
+        ('oge', 'ОГЭ', '9 класс', 'emerald', 'Системная база по алгебре и геометрии для уверенного перехода к старшим экзаменам.')
+      ] %}
+      {% for slug, title, region, dot_cls, desc in tracks %}
+      <a class="ma-track-card" href="{{ url_for('public_site.exam_page', slug=slug) if config.get('PUBLIC_SITE_ENABLED') else start_url }}">
+        <div class="ma-track-card__top">
+          <span class="ma-track-badge"><span class="ma-dot ma-dot--{{ dot_cls }}"></span>{{ region }}</span>
+        </div>
+        <h3 class="ma-track-card__title">{{ title }}</h3>
+        <p class="ma-track-card__desc">{{ desc }}</p>
+        <div class="ma-track-card__foot">
+          <span>{{ _("Программа и задачи") }}</span>
+          <span>&rarr;</span>
+        </div>
+      </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{# ==========================================================================
+   TRANSPARENT ACCESS TIERS ($8 LIFETIME BANK vs FULL VIDEO SUBSCRIPTION)
+   ========================================================================== #}
+<section class="ma-section" id="pricing" aria-labelledby="ma-pricing-h">
+  <div class="ma-container">
+    <div class="ma-section__head">
+      <div>
+        <span class="ma-eyebrow"><span class="ma-dot ma-dot--gold"></span>{{ _("Прозрачные тарифы") }}</span>
+        <h2 class="ma-h2" id="ma-pricing-h">{{ _("Выбери формат доступа") }}</h2>
+        <p class="ma-lead">{{ _("Начни с базы задач навсегда или подключи полный видеокурс и занятия с преподавателем.") }}</p>
+      </div>
+    </div>
+
+    <div class="ma-tiers">
+      <div class="ma-tier">
+        <span class="ma-eyebrow"><span class="ma-dot ma-dot--sky"></span>{{ _("Самостоятельная практика") }}</span>
+        <h3 class="ma-track-card__title">{{ _("База задач навсегда") }}</h3>
+        <div class="ma-tier__price"><b>$8</b><span class="ma-lead ma-tier__unit">{{ _("единоразово") }}</span></div>
+        <ul class="ma-tier__list">
+          <li><span class="ma-dot ma-dot--emerald"></span>{{ _("Полный доступ к 1 200+ задачам по всем экзаменам") }}</li>
+          <li><span class="ma-dot ma-dot--emerald"></span>{{ _("Встроенный Desmos, справочник формул и пошаговые разборы") }}</li>
+          <li><span class="ma-dot ma-dot--emerald"></span>{{ _("Без подписок и скрытых списаний") }}</li>
+        </ul>
+        <div class="ma-tier__cta-wrap">
+          <a class="ma-cta-pill ma-cta-pill--lg ma-cta-pill--full" href="{{ start_url }}">{{ _("Получить доступ за $8") }} &rarr;</a>
+        </div>
+      </div>
+
+      <div class="ma-tier ma-tier--featured">
+        <span class="ma-eyebrow"><span class="ma-dot ma-dot--violet"></span>{{ _("Полный курс и наставничество") }}</span>
+        <h3 class="ma-track-card__title">{{ _("Видеокурсы + AI + группы") }}</h3>
+        <div class="ma-tier__price"><b>{{ _("Подписка") }}</b><span class="ma-lead ma-tier__unit">{{ _("или занятия в группе") }}</span></div>
+        <ul class="ma-tier__list">
+          <li><span class="ma-dot ma-dot--violet"></span>{{ _("Все видеокурсы и дорожные карты SAT, CSCA, ОРТ, ЕГЭ") }}</li>
+          <li><span class="ma-dot ma-dot--violet"></span>{{ _("AI-наставник, персональный план и пробные Monday Test") }}</li>
+          <li><span class="ma-dot ma-dot--violet"></span>{{ _("Онлайн и офлайн группы в Бишкеке (ул. Токтогула, 77)") }}</li>
+        </ul>
+        <div class="ma-tier__cta-wrap">
+          <a class="ma-cta-pill ma-cta-pill--lg ma-cta-pill--full" href="{{ url_for('crm_intake.public_apply') }}">{{ _("Записаться на программу") }} &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+{# ==========================================================================
+   ASYMMETRIC 5-COLUMN EDITORIAL FOOTER (Reference 1: Envato layout)
+   ========================================================================== #}
+<footer class="ma-footer" id="footer">
+  <div class="ma-container">
+    <div class="ma-footer__grid">
+
+      {# Column 1 (Wider ~30%): Brand + Socials + Invite + Rounded Input + Micro-caption #}
+      <div class="ma-footer__brand">
+        <a class="ma-brand" href="{{ url_for('auth.index') }}" aria-label="Monday Academy">
+          <span class="ma-brand__mark" aria-hidden="true">M</span>
+          <span class="ma-brand__word">MONDAY</span>
+        </a>
+
+        <div class="ma-socials" aria-label="{{ _('Социальные сети') }}">
+          {# Instagram #}
+          <a href="https://instagram.com/monday_edc" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+          </a>
+          {# Telegram #}
+          <a href="https://t.me/+996700677803" target="_blank" rel="noopener" aria-label="Telegram">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 5 2 12.5l7 2.5 2 6 3.5-4 4.5 3.5L21 5z"/></svg>
+          </a>
+          {# WhatsApp #}
+          <a href="https://wa.me/996700677803" target="_blank" rel="noopener" aria-label="WhatsApp">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l1.9-5.3A8.5 8.5 0 1 1 21 11.5z"/></svg>
+          </a>
+          {# YouTube #}
+          <a href="https://youtube.com" target="_blank" rel="noopener" aria-label="YouTube">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5 15 12l-5 2.5z" fill="currentColor" stroke="none"/></svg>
+          </a>
+          {# TikTok #}
+          <a href="https://tiktok.com" target="_blank" rel="noopener" aria-label="TikTok">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+          </a>
+        </div>
+
+        <p class="ma-footer__invite">
+          <strong>{{ _("Разборы и анонсы в одном месте.") }}</strong>
+          {{ _("Полезные разборы задач и анонсы пробных тестов Monday без спама.") }}
+        </p>
+
+        <form class="ma-footer__form" method="post" action="{{ url_for('crm_intake.public_apply') }}">
+          {{ ui.csrf() }}
+          <input type="hidden" name="full_name" value="Подписчик сайта">
+          <input type="hidden" name="interest" value="Рассылка и пробные тесты">
+          <input type="hidden" name="next" value="{{ request.path }}?sent=1#footer">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" class="ma-hp-field" aria-hidden="true">
+          <label class="sr-only" for="ma-footer-contact">{{ _("Ваш email или телефон") }}</label>
+          <input class="ma-footer__input" id="ma-footer-contact" name="messenger_handle" type="text" required placeholder="{{ _('Ваш email или телефон') }}">
+          <button class="ma-footer__submit" type="submit" aria-label="{{ _('Подписаться') }}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="m22 2-7 20-4-9-9-4 20-7z"/></svg>
+          </button>
+        </form>
+
+        <p class="ma-footer__micro">
+          {% if sent %}
+            <strong class="ma-footer__sent">{{ _("Готово! Мы получили ваш контакт.") }}</strong>
+          {% else %}
+            {{ _("Отписаться можно в любой момент.") }} <a href="{{ url_for('auth.privacy') }}">{{ _("Политика конфиденциальности") }}</a>.
+          {% endif %}
+        </p>
+      </div>
+
+      {# Column 2: Экзамены #}
+      <div class="ma-footer__col">
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Экзамены") }}</h3>
+          <ul class="ma-footer__links">
+            <li><a href="#programs">{{ _("ОРТ") }}</a></li>
+            <li><a href="#programs">{{ _("SAT") }}</a></li>
+            <li><a href="#programs">{{ _("CSCA") }}</a></li>
+            <li><a href="#programs">{{ _("ЕГЭ") }}</a></li>
+            <li><a href="#programs">{{ _("ЕНТ") }}</a></li>
+            <li><a href="#programs">{{ _("ОГЭ") }}</a></li>
+            <li><a href="{{ start_url }}">{{ _("Пробный Monday Test") }}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {# Column 3: Платформа & Форматы #}
+      <div class="ma-footer__col">
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Платформа") }}</h3>
+          <ul class="ma-footer__links">
+            <li><a href="#methodology">{{ _("База задач") }}</a></li>
+            <li><a href="#tracks">{{ _("Видеокурсы") }}</a></li>
+            <li><a href="#methodology">{{ _("Встроенный Desmos") }}</a></li>
+            <li><a href="#methodology">{{ _("AI-помощник") }}</a></li>
+          </ul>
+        </div>
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Форматы") }}</h3>
+          <ul class="ma-footer__links">
+            <li><a href="{{ url_for('crm_intake.public_apply') }}">{{ _("Индивидуально и в группах") }}</a></li>
+            <li><a href="#pricing">{{ _("Доступ навсегда ($8)") }}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {# Column 4: Академия #}
+      <div class="ma-footer__col">
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Академия") }}</h3>
+          <ul class="ma-footer__links">
+            <li><a href="{{ url_for('auth.about') }}">{{ _("О Monday Academy") }}</a></li>
+            <li><a href="#about">{{ _("Преподаватели") }}</a></li>
+            <li><a href="#about">{{ _("Результаты учеников") }}</a></li>
+            <li><a href="#tracks">{{ _("Блог и разборы") }}</a></li>
+            <li><a href="{{ url_for('public_site.faq') if config.get('PUBLIC_SITE_ENABLED') else '#about' }}">{{ _("FAQ") }}</a></li>
+          </ul>
+        </div>
+      </div>
+
+      {# Column 5: Контакты & Правовая информация #}
+      <div class="ma-footer__col">
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Контакты") }}</h3>
+          <ul class="ma-footer__links">
+            <li><span>{{ _("ул. Токтогула, 77 (Бишкек)") }}</span></li>
+            <li><a href="tel:+996700677803">+996 700 677 803</a></li>
+            <li><a href="tel:+996555677803">+996 555 677 803</a></li>
+          </ul>
+        </div>
+        <div class="ma-footer__group">
+          <h3 class="ma-footer__heading">{{ _("Правовая информация") }}</h3>
+          <ul class="ma-footer__links">
+            <li><a href="{{ url_for('auth.privacy') }}">{{ _("Политика конфиденциальности") }}</a></li>
+            <li><a href="{{ url_for('auth.terms') }}">{{ _("Условия использования") }}</a></li>
+            <li><a href="{{ url_for('auth.refund') }}">{{ _("Оферта") }}</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="ma-footer__bottom">
+      <span>&copy; 2026 Monday Academy. {{ _("Все права защищены.") }}</span>
+      <span>{{ _("Бишкек, Кыргызстан") }}</span>
+    </div>
+  </div>
+</footer>
+<script defer src="{{ url_for('static', filename='js/landing-v2.js') }}"></script>
+{% endblock %}
