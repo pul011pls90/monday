@@ -1,0 +1,24 @@
+{% set st_labels = {'is-ok': _('верно'), 'is-bad': _('неверно'), '': _('не решён')} %}
+<div class="bank-scale-wrap" data-scale-wrap>
+  <div class="bank-scale__head">
+    <button type="button" class="bank-scale__toggle" data-scale-toggle aria-pressed="false">
+      <span class="is-on" data-scale-mode-label="status">{{ _("Статус") }}</span>
+      <span class="muted">/</span>
+      <span data-scale-mode-label="levels">{{ _("Сложность") }}</span>
+    </button>
+  </div>
+  <div class="bank-scale" data-scale data-scale-mode="status" role="list" aria-label="{{ _('Вопросы') }}">
+    {% for g in grid %}
+      {% set st_text = st_labels.get(g.state, _('не решён')) ~ ((', ' ~ _('на проверку')) if g.marked else '') %}
+      <a href="{{ g.href }}"
+         class="bank-scale__seg {{ g.state }}{{ ' is-marked' if g.marked }} lvl-{{ g.d }}{{ ' is-current' if g.current }}"
+         data-seg="{{ g.n - 1 }}"
+         aria-label="{{ _('Вопрос %(n)s · %(d)s · %(s)s', n=g.n, d=DIFFICULTIES[g.d], s=st_text) }}"
+         title="{{ _('Вопрос %(n)s · %(d)s · %(s)s', n=g.n, d=DIFFICULTIES[g.d], s=st_text) }}"></a>
+    {% endfor %}
+  </div>
+</div>
+<div class="bank-nav__progress">
+  <p class="small">{{ _("Проверено:") }} <b class="num" data-checked>{{ checked }}</b> {{ _("из") }} {{ n }}</p>
+  <div class="bar bank-nav__bar"><span data-checked-bar style="width: {{ (100 * checked / n)|round(1) if n else 0 }}%"></span></div>
+</div>
