@@ -373,9 +373,12 @@ def _is_wide(item):
             or sum(_plain_len(o) for o in opts) > 150)
 
 
+BOOKLET_ROWS = 3  # rows of questions on one booklet page
+
+
 def booklet_pages(items):
     """items: [(index, item)] → pages: [{"rows": [[(i, item), …], …], "compare": bool}].
-    Short questions go two to a row, long ones one to a row, at most 2 rows a page; a question with a picture
+    Short questions go two to a row, long ones one to a row, at most BOOKLET_ROWS rows a page; a question with a picture
     has a page of its own. Comparisons and other questions never share a page (ORT parts); order is kept."""
     pages, state = [], {"rows": [], "kind": None}
 
@@ -385,7 +388,7 @@ def booklet_pages(items):
         state["rows"] = []
 
     def add(row):
-        if len(state["rows"]) >= 2:
+        if len(state["rows"]) >= BOOKLET_ROWS:
             close()
         state["rows"].append(row)
 
