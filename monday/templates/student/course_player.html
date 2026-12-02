@@ -28,73 +28,8 @@
     </div>
   </div>
 
-  <div class="cp-rows">
-    <div class="cp-row-top" id="cp-row-top">
-      <aside class="cp-side cp-fadeable" id="cp-sidebar" aria-label="{{ _('Уроки юнита') }}">
-        <div class="cp-side__head">
-          <span class="eyebrow">{{ _("Юнит %(n)s", n=unit.number) }}</span>
-          <b>{{ unit.title_ru }}</b>
-        </div>
-        <ul class="cp-side__list">
-          {% for sl in sidebar_lessons %}
-          <li>
-            <a class="cp-side__item{{ ' is-current' if sl.is_current }}" href="{{ sl.url }}">
-              <span class="kc-badge kc-badge--{{ sl.level }}" aria-hidden="true">
-                {% if sl.level == 'mastered' %}✓{% elif sl.level == 'proficient' %}●{% elif sl.level == 'familiar' %}◐{% else %}○{% endif %}
-              </span>
-              <span>{{ sl.title }}</span>
-            </a>
-          </li>
-          {% endfor %}
-        </ul>
-      </aside>
-
-      <div class="cp-main">
-        {% if lesson.kind != 'quiz' or not questions %}
-        {# Optional YouTube Video Slot #}
-        {% if youtube_embed %}
-        <details class="cp-box">
-          <summary class="cp-box__sum">{{ ui.icon('video', 16) }} {{ _("Видео-разбор темы") }}</summary>
-          <div class="cp-video cp-fadeable">
-            <iframe src="{{ youtube_embed }}" title="{{ lesson.title_ru }}" allowfullscreen loading="lazy"></iframe>
-          </div>
-        </details>
-        {% endif %}
-
-        {# Lesson / Article View #}
-        <article class="cp-card">
-          <h1 class="cp-title">{{ lesson.title_ru }}</h1>
-          <div class="cp-article math no-math" id="cp-article-body">
-            {{ article_html }}
-          </div>
-
-          {# Inline Formula Bar (hidden on Unit Quizzes) #}
-          {% if formulas_list and lesson.kind != 'quiz' %}
-          <details class="cp-box cp-formulas">
-            <summary class="cp-box__sum">{{ ui.icon('formulas', 16) }} {{ _("Формулы темы") }} ({{ formulas_list|length }})</summary>
-            <div class="cp-formulas__list cp-fadeable">
-              {% for fm in formulas_list %}
-              <div class="cp-fitem">
-                <b>{{ fm.name }}</b>
-                <div class="math">{{ (fm.tex or fm.expr)|math_wrap }}</div>
-                {% if fm.note %}<div class="small muted math">{{ fm.note }}</div>{% endif %}
-              </div>
-              {% endfor %}
-            </div>
-          </details>
-          {% endif %}
-
-          {% if lesson.kind == 'article' and not questions %}
-          <div class="cp-actions">
-            <button type="button" class="btn btn--primary cp-btn" id="cp-mark-read">{{ _("Отметить прочитанным ✓") }}</button>
-            {% if next_url %}<a class="btn btn--secondary cp-btn" href="{{ next_url }}">{{ _("Следующий урок") }} →</a>{% endif %}
-          </div>
-          {% endif %}
-        </article>
-        {% endif %}
-      </div>
-    </div>
-
+  {% set quiz_inline = lesson.kind == 'quiz' and questions %}
+  {% set practice_row %}
     {% if questions or exam != 'CSCA' %}
     <div class="cp-row-practice" id="cp-row-practice">
       {# Collapsible Desmos Calculator (disabled for CSCA; resizes only with question block) #}
@@ -167,6 +102,77 @@
       {% endif %}
     </div>
     {% endif %}
+  {% endset %}
+  <div class="cp-rows">
+    <div class="cp-row-top" id="cp-row-top">
+      <aside class="cp-side cp-fadeable" id="cp-sidebar" aria-label="{{ _('Уроки юнита') }}">
+        <div class="cp-side__head">
+          <span class="eyebrow">{{ _("Юнит %(n)s", n=unit.number) }}</span>
+          <b>{{ unit.title_ru }}</b>
+        </div>
+        <ul class="cp-side__list">
+          {% for sl in sidebar_lessons %}
+          <li>
+            <a class="cp-side__item{{ ' is-current' if sl.is_current }}" href="{{ sl.url }}">
+              <span class="kc-badge kc-badge--{{ sl.level }}" aria-hidden="true">
+                {% if sl.level == 'mastered' %}✓{% elif sl.level == 'proficient' %}●{% elif sl.level == 'familiar' %}◐{% else %}○{% endif %}
+              </span>
+              <span>{{ sl.title }}</span>
+            </a>
+          </li>
+          {% endfor %}
+        </ul>
+      </aside>
+
+      <div class="cp-main">
+        {% if lesson.kind != 'quiz' or not questions %}
+        {# Optional YouTube Video Slot #}
+        {% if youtube_embed %}
+        <details class="cp-box">
+          <summary class="cp-box__sum">{{ ui.icon('video', 16) }} {{ _("Видео-разбор темы") }}</summary>
+          <div class="cp-video cp-fadeable">
+            <iframe src="{{ youtube_embed }}" title="{{ lesson.title_ru }}" allowfullscreen loading="lazy"></iframe>
+          </div>
+        </details>
+        {% endif %}
+
+        {# Lesson / Article View #}
+        <article class="cp-card">
+          <h1 class="cp-title">{{ lesson.title_ru }}</h1>
+          <div class="cp-article math no-math" id="cp-article-body">
+            {{ article_html }}
+          </div>
+
+          {# Inline Formula Bar (hidden on Unit Quizzes) #}
+          {% if formulas_list and lesson.kind != 'quiz' %}
+          <details class="cp-box cp-formulas">
+            <summary class="cp-box__sum">{{ ui.icon('formulas', 16) }} {{ _("Формулы темы") }} ({{ formulas_list|length }})</summary>
+            <div class="cp-formulas__list cp-fadeable">
+              {% for fm in formulas_list %}
+              <div class="cp-fitem">
+                <b>{{ fm.name }}</b>
+                <div class="math">{{ (fm.tex or fm.expr)|math_wrap }}</div>
+                {% if fm.note %}<div class="small muted math">{{ fm.note }}</div>{% endif %}
+              </div>
+              {% endfor %}
+            </div>
+          </details>
+          {% endif %}
+
+          {% if lesson.kind == 'article' and not questions %}
+          <div class="cp-actions">
+            <button type="button" class="btn btn--primary cp-btn" id="cp-mark-read">{{ _("Отметить прочитанным ✓") }}</button>
+            {% if next_url %}<a class="btn btn--secondary cp-btn" href="{{ next_url }}">{{ _("Следующий урок") }} →</a>{% endif %}
+          </div>
+          {% endif %}
+        </article>
+        {% endif %}
+        {# unit check: the questions sit beside the lesson list, not under it #}
+        {% if quiz_inline %}{{ practice_row }}{% endif %}
+      </div>
+    </div>
+
+    {% if not quiz_inline %}{{ practice_row }}{% endif %}
   </div>
 </div>
 

@@ -1752,3 +1752,24 @@ def test_collection_timer_pauses_while_away():
         assert a.active_at and (utcnow() - a.active_at).total_seconds() < 5
     run2 = c.post(f"/works/{wid}/start", data={"restart": "1"}).headers["Location"]
     assert 'data-alive=' in ok(c, run2).data.decode()
+
+
+def test_monday_sat_practice_pack_two_full_tests_in_bank():
+    from monday.models import Question, Work
+    with APP.app_context():
+        works = Work.query.filter(Work.title.like("SAT Math · Monday Practice %")).all()
+        assert len(works) == 2
+        for w in works:
+            v = w.current_version
+            assert w.status == "published" and w.exam == "SAT" and v.question_count == 44
+            assert v.layout["format"] == "sat"
+            assert v.layout["modules"] == [{"start": 0, "end": 22, "minutes": 35}, {"start": 22, "end": 44, "minutes": 35}]
+            assert 9 <= sum(1 for it in v.items if it["answer_type"] == "number") <= 13  # about a quarter typed, as on the SAT
+        # the questions reach the question bank
+        qs = [q for q in Question.query.filter_by(status="published").all() if "monday-original" in (q.tags or [])]
+        assert len(qs) == 88 and all("SAT" in (q.exams or []) for q in qs)
+    s = login(client(), "student@monday.kg", "student123")
+    with APP.app_context():
+        wid = Work.query.filter_by(title="SAT Math · Monday Practice A").first().id
+    run = s.post(f"/works/{wid}/start").headers["Location"]
+    ok(s, run, contains="data-sat-entry")
