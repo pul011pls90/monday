@@ -4316,7 +4316,13 @@ button.ts__row:focus-visible { outline: 2px solid var(--pulse); outline-offset: 
 }
 .bb-nav { margin: 24px 0 0; }
 .bank-nav { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; position: relative; }
-.bank-nav.bank-foot { width: calc(100% - 2 * var(--frame-pad, 24px)); max-width: 840px; margin: 18px auto 32px; }
+/* question player: Назад / counter / Проверить / Далее pinned to the bottom of the screen, no card around them */
+.bank-nav.bank-foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; margin: 0; border-radius: 0; box-shadow: none;
+  padding: 12px 24px calc(12px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent);
+  border: 0; border-top: 1px solid var(--line); backdrop-filter: blur(10px); }
+.bank-nav.bank-foot > .bank-nav__row { width: 100%; max-width: 840px; margin: 0 auto; }
+.has-calc .bank-nav.bank-foot { z-index: 35; }
+body:has(.bank-nav.bank-foot) main { padding-bottom: 96px; }
 .bank-nav__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .bank-nav__mid { position: relative; display: flex; align-items: center; justify-content: center; }
 .bank-nav .q-grid-pop { bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 35; }

@@ -595,9 +595,11 @@ def test_playwright_sheet_layout_nav_results_and_alignment(tmp_path):
 
             assert page.locator(".bank-scale, [data-checked]").count() == 0
 
-            # Single-question view keeps its scale, without the checked bar
+            # Single-question view: plain nav row, no scale and no checked bar
             page.goto(f"{base}/bank/s/{bank_att_id}", wait_until="networkidle")
-            assert page.locator(".bank-nav .bank-scale__seg").count() == 5
+            assert page.locator(".bank-nav .bank-scale__seg").count() == 0
+            nav_box = page.locator(".bank-nav").bounding_box()
+            assert abs(nav_box["y"] + nav_box["height"] - 900) < 2  # pinned to the bottom of the screen
             assert page.locator(".bank-nav .bank-nav__bar").count() == 0
             page.click("[data-grid-toggle]")
             page.locator("[data-grid-pop]").wait_for(state="visible", timeout=2000)

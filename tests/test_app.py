@@ -1188,6 +1188,8 @@ def test_question_bank_filters_and_play():
     att_id = int(play.rstrip("/").split("/")[-1])
     r = c.get(play)
     assert r.status_code == 200 and "Отметить для проверки" in r.data.decode() and "Попытки" in r.data.decode()
+    # plain nav row under the question: no progress strip, no card around it
+    assert "bank-scale" not in r.data.decode() and 'class="q-card bank-nav' not in r.data.decode()
     from monday.models import Attempt, BankState, Question
     with app.app_context():
         from monday.extensions import db

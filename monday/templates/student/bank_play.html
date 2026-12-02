@@ -75,7 +75,7 @@
   </form>
 </main>
 
-<div class="q-card bank-nav bank-foot" data-calc-bottom>
+<div class="bank-nav bank-foot" data-calc-bottom>
   <div class="bank-nav__row">
     {% if i > 0 %}<a class="btn btn--secondary" href="{{ url_for('bank.play', attempt_id=att.id, i=i-1) }}" data-prev-link aria-label="{{ _('Назад') }}">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></a>
     {% else %}<span class="btn btn--secondary" aria-disabled="true" style="opacity:.45">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></span>{% endif %}
@@ -89,7 +89,6 @@
       {% else %}<a class="btn btn--secondary" href="{{ url_for('bank.index', exam=exam) }}">{{ _("Завершить") }}</a>{% endif %}
     </div>
   </div>
-  {% include "partials/_bank_nav_scale.html" %}
 </div>
 
 {% with sat_ref=exam == 'SAT', entry_rules='sat' if exam == 'SAT' else None %}{% include "partials/tool_panes.html" %}{% endwith %}
