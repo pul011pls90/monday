@@ -16,7 +16,7 @@ from sqlalchemy import func
 from . import storage
 from .abuse import check_404_probe_guard, rate_limit_value, record_404_probe
 from .access import admin_required
-from .constants import COLLECTION_EXAMS, CONTACTS, EXAMS, MODES, OLYMPIAD_EXAM, UNIVERSITY_EXAM
+from .constants import COLLECTION_EXAMS, CONTACTS, EXAMS, MODES, OLYMPIAD_EXAM, SCHOOL_EXAMS, UNIVERSITY_EXAM
 from .exam_content import (
     collect_exam_content_preflight_blockers,
     list_exam_content_slugs,
@@ -400,6 +400,7 @@ def get_public_stats() -> dict:
     for extra_code, extra_label, extra_note in (
         (OLYMPIAD_EXAM, _("Олимпиады"), _("олимпиадные задачи")),
         (UNIVERSITY_EXAM, "Calculus I", _("университетская математика")),
+        *((code, label, _("школьная программа")) for code, label in SCHOOL_EXAMS.items()),
     ):
         exam_cards.append(
             {

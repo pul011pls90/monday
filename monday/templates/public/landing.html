@@ -142,7 +142,7 @@
       {% for copy_idx in (1, 2) %}
       <div class="mp-marquee__group"{% if copy_idx == 2 %} aria-hidden="true"{% endif %}>
         {% for ex in stats.exam_cards %}
-          {% set badge = {'OLYMP': '★', 'CALC1': '∫'}.get(ex.code, ex.label) %}
+          {% set badge = {'OLYMP': '★', 'CALC1': '∫', 'ALG8': '8'}.get(ex.code, ex.label) %}
           <a class="mp-strip__item" data-exam="{{ ex.code|lower }}" href="{{ url_for('public_site.question_bank') }}"{% if copy_idx == 2 %} tabindex="-1"{% endif %}>
             <span class="mp-strip__badge" aria-hidden="true">{{ badge }}</span>
             <span class="mp-strip__label">{{ ex.label }}</span>

@@ -517,7 +517,7 @@ def _register_template_helpers(app):
     from .constants import BIG_TEST_QUESTIONS, TEST_FORMATS
     from .taxonomy import TAGS as QUESTION_TAGS
     from .constants import (DIFFICULTIES, EXAMS, HOMEWORK_STATES, MISTAKE_REASONS, MODES, QUESTION_STATUSES,
-                            LATIN_FORMATS, OLYMPIAD_EXAM, REPORT_KINDS, UNIVERSITY_EXAM, WEEKDAYS, WORK_CATEGORIES, WORK_KINDS, WORK_STATUSES, CONTACTS)
+                            LATIN_FORMATS, OLYMPIAD_EXAM, REPORT_KINDS, SCHOOL_EXAMS, UNIVERSITY_EXAM, WEEKDAYS, WORK_CATEGORIES, WORK_KINDS, WORK_STATUSES, CONTACTS)
 
     from .models import utcnow
 
@@ -604,6 +604,7 @@ def _register_template_helpers(app):
             "CURRENT_LANG": select_locale(),
             "EXAMS": EXAMS,
             "UNIVERSITY_EXAM": UNIVERSITY_EXAM,
+            "SCHOOL_EXAMS": SCHOOL_EXAMS,
             "LATIN_FORMATS": LATIN_FORMATS,
             "MODES": MODES,
             "monday_live": _monday_live,
@@ -637,6 +638,8 @@ def _register_template_helpers(app):
             return _("Олимпиада")
         if code == UNIVERSITY_EXAM:
             return "Calculus I"
+        if code in SCHOOL_EXAMS:
+            return str(SCHOOL_EXAMS[code])
         return EXAMS.get(code, {}).get("label", code or "")
 
     @app.template_filter("d")

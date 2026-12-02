@@ -43,12 +43,13 @@
   </div>
   <input type="hidden" name="exam" value="{{ exam_filter }}">
   <div class="live-part" data-live="filters">
-  {% set own_cats = ('olympiad', 'university') %}{# not tied to a school exam: these chips and the exam chips exclude each other #}
+  {% set own_cats = ('olympiad', 'university', 'school') %}{# not tied to a school exam: these chips and the exam chips exclude each other #}
   <div class="chips" role="group" aria-label="{{ _('Фильтры') }}">
     <a class="chip{{ ' is-active' if not exam_filter and cat not in own_cats }}" href="{{ url_for('student.collections', q=q, cat=('' if cat in own_cats else cat), sort=sort) }}">{{ _("Все") }}</a>
     {% for code, e in EXAMS.items() %}
       <a class="chip{{ ' is-active' if exam_filter == code }}" href="{{ url_for('student.collections', exam=code, q=q, cat=('' if cat in own_cats else cat), sort=sort) }}">{{ e.label }}</a>
     {% endfor %}
+    <a class="chip{{ ' is-active' if cat == 'school' }}" href="{{ url_for('student.collections', cat='school', q=q, sort=sort) }}">{{ WORK_CATEGORIES['school'] }}</a>
   </div>
   </div>
 </form>

@@ -42,13 +42,16 @@ WORK_KINDS = {
     "homework": _l("Домашнее задание"),
     "monday": _l("Тест понедельника"),
 }
-WORK_CATEGORIES = {"full": _l("Полный вариант"), "thematic": _l("Тематический"), "olympiad": _l("Олимпиада"), "university": _l("Университет")}
+WORK_CATEGORIES = {"full": _l("Полный вариант"), "thematic": _l("Тематический"), "olympiad": _l("Олимпиада"), "university": _l("Университет"),
+                   "school": _l("Школа")}
 # Olympiads are for everyone, whatever exam a student prepares for: not one of EXAMS, so it never reaches
 # the exam pickers, and pack questions stay out of exam practice (see "bank" in packs.py).
 OLYMPIAD_EXAM = "OLYMP"
 # University courses work the same way: not school exams, so they live in their own collections and bank option.
 UNIVERSITY_EXAM = "CALC1"
-COLLECTION_EXAMS = (OLYMPIAD_EXAM, UNIVERSITY_EXAM)   # bank options fed by their own tests, not by exam practice
+# School courses by grade (textbook topic tests), also outside the exam tracks.
+SCHOOL_EXAMS = {"ALG8": _l("Алгебра 8")}
+COLLECTION_EXAMS = (OLYMPIAD_EXAM, UNIVERSITY_EXAM, *SCHOOL_EXAMS)   # bank options fed by their own tests, not by exam practice
 WORK_STATUSES = {"draft": _l("Черновик"), "pending": _l("На проверке"), "published": _l("Опубликовано"), "archived": _l("В архиве")}
 
 # A collection (seen by every student of the exam) this big goes to the admin before students see it.
