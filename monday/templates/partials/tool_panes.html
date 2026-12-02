@@ -109,12 +109,24 @@
 {% if calculator %}
 <aside class="calc-pane" data-calc-pane hidden aria-label="{{ _('Калькулятор') }}">
   <div class="calc-pane__head">
-    <b>{{ _("Калькулятор Desmos") }}</b>
+    <b>{{ _("Калькулятор Desmos") if CALCULATOR_PROVIDER == 'desmos' else _("Графический калькулятор") }}</b>
     <span class="calc-pane__hint small muted">{{ _("Потяни за край, чтобы изменить ширину") }}</span>
     <button type="button" class="icon-btn icon-btn--sm" data-calc-close aria-label="{{ _('Закрыть калькулятор') }}">{{ ui.icon('x', 16) }}</button>
   </div>
-  <div class="desmos-box" data-desmos data-src="https://www.desmos.com/api/{{ config.DESMOS_API_VERSION }}/calculator.js?apiKey={{ config.DESMOS_API_KEY }}"
-       data-fail="{{ _('Калькулятор не загрузился: нужен интернет. Попробуй позже.') }}"><p class="muted small" style="padding:16px">{{ _("Загружаем калькулятор…") }}</p></div>
+  <div class="desmos-box" data-desmos
+       data-provider="{{ CALCULATOR_PROVIDER }}"
+       {% if DESMOS_ENABLED and CALCULATOR_PROVIDER == 'desmos' %}
+       data-desmos-src="https://www.desmos.com/api/{{ config.DESMOS_API_VERSION }}/calculator.js?apiKey={{ config.DESMOS_API_KEY }}"
+       {% endif %}
+       data-jsxgraph-js="{{ url_for('static', filename='vendor/jsxgraph/jsxgraphcore.js') }}"
+       data-jsxgraph-css="{{ url_for('static', filename='vendor/jsxgraph/jsxgraph.css') }}"
+       data-fallback-notice="{{ _('Desmos не загрузился — открыт JSXGraph + KaTeX.') }}"
+       data-reset="{{ _('Сброс') }}"
+       data-invalid-expr="{{ _('Некорректное выражение. Пример: y = a*x^2 + b*x + c') }}"
+       data-fail="{{ _('Калькулятор не загрузился. Попробуй позже.') }}"><p class="muted small" style="padding:16px">{{ _("Загружаем калькулятор…") }}</p></div>
   <div class="calc-pane__resize" data-calc-resize role="separator" aria-orientation="vertical" tabindex="0" aria-label="{{ _('Ширина калькулятора') }}"><span></span></div>
 </aside>
+<script defer src="{{ url_for('static', filename='js/calc/jsxgraph-provider.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/calc/desmos-provider.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/calc/provider.js') }}"></script>
 {% endif %}

@@ -172,6 +172,7 @@ class StudentProfile(db.Model):
     parent_code_attempts = db.Column(db.Integer, nullable=False, default=0)
     parent_verified_at = db.Column(db.DateTime, nullable=True)
     parent_consent_version = db.Column(db.String(32), nullable=True)
+    calculator_provider = db.Column(db.String(16), nullable=False, default="jsxgraph", server_default="jsxgraph")
 
     user = db.relationship("User", back_populates="profile")
 

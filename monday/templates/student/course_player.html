@@ -106,7 +106,15 @@
           <button type="button" class="btn btn--ghost btn--sm cp-btn" data-cp-desmos-toggle>{{ _("Свернуть") }}</button>
         </div>
         <div id="cp-desmos-mount" class="cp-desmos__mount"
-             data-src="https://www.desmos.com/api/{{ config.DESMOS_API_VERSION }}/calculator.js?apiKey={{ config.DESMOS_API_KEY }}"></div>
+             data-provider="{{ CALCULATOR_PROVIDER }}"
+             {% if DESMOS_ENABLED and CALCULATOR_PROVIDER == 'desmos' %}
+             data-desmos-src="https://www.desmos.com/api/{{ config.DESMOS_API_VERSION }}/calculator.js?apiKey={{ config.DESMOS_API_KEY }}"
+             {% endif %}
+             data-jsxgraph-js="{{ url_for('static', filename='vendor/jsxgraph/jsxgraphcore.js') }}"
+             data-jsxgraph-css="{{ url_for('static', filename='vendor/jsxgraph/jsxgraph.css') }}"
+             data-fallback-notice="{{ _('Desmos не загрузился — открыт JSXGraph + KaTeX.') }}"
+             data-reset="{{ _('Сброс') }}"
+             data-invalid-expr="{{ _('Некорректное выражение. Пример: y = a*x^2 + b*x + c') }}"></div>
         <div class="cp-desmos__resize-w" data-cp-desmos-resize-w role="separator" aria-orientation="vertical" tabindex="0" aria-label="{{ _('Ширина калькулятора') }}"><span></span></div>
         <div class="cp-desmos__resize-h" data-cp-desmos-resize-h role="separator" aria-orientation="horizontal" tabindex="0" aria-label="{{ _('Высота калькулятора') }}"><span></span></div>
       </section>
@@ -164,6 +172,9 @@
 
 <script type="application/json" id="cp-questions-json">{{ questions|tojson }}</script>
 <script type="application/json" id="cp-desmos-preset">{{ desmos_preset|tojson }}</script>
+<script defer src="{{ url_for('static', filename='js/calc/jsxgraph-provider.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/calc/desmos-provider.js') }}"></script>
+<script defer src="{{ url_for('static', filename='js/calc/provider.js') }}"></script>
 
 <script>
 (function(){
@@ -315,14 +326,28 @@
     });
   });
 
-  // Desmos toggle + lazy load + preset
-  let desmosCalc = null;
+  // Calculator toggle + lazy load + preset (JSXGraph + KaTeX or Desmos)
+  let desmosCalc = null, desmosLoading = false;
   function initDesmos() {
-    if (desmosCalc || !window.Desmos) return;
-    desmosCalc = window.Desmos.GraphingCalculator(desmosMount, { keypad: true, expressions: true, settingsMenu: false, border: false });
-    if (preset && preset.expr) {
-      desmosCalc.setExpression({ id: "preset1", latex: preset.expr });
-    }
+    if (desmosCalc || desmosLoading || !window.MondayCalcProvider) return;
+    desmosLoading = true;
+    window.MondayCalcProvider.create(desmosMount, {
+      provider: desmosMount.dataset.provider || "jsxgraph",
+      desmosSrc: desmosMount.dataset.desmosSrc || "",
+      jsxgraphJs: desmosMount.dataset.jsxgraphJs || "",
+      jsxgraphCss: desmosMount.dataset.jsxgraphCss || "",
+      fallbackNotice: desmosMount.dataset.fallbackNotice || "",
+      presetExpr: (preset && preset.expr) ? preset.expr : "",
+      labels: {
+        reset: desmosMount.dataset.reset || "Сброс",
+        invalidExpr: desmosMount.dataset.invalidExpr || "",
+      },
+    }).then((api) => {
+      desmosCalc = api;
+      desmosLoading = false;
+    }).catch(() => {
+      desmosLoading = false;
+    });
   }
   if (desmosBox && desmosMount) {
     const readNum = (k, d) => { try { const v = Number(localStorage.getItem(k)); return Number.isFinite(v) && v > 0 ? v : d; } catch (_) { return d; } };
@@ -402,15 +427,10 @@
           setBlockVisible(desmosBox, true);
           syncLeftCol();
           playFadeIn(quizCol);
-          if (window.Desmos) {
+          if (desmosCalc && desmosCalc.resize) {
+            desmosCalc.resize();
+          } else {
             initDesmos();
-            if (desmosCalc && desmosCalc.resize) desmosCalc.resize();
-          } else if (!document.querySelector('script[data-desmos-sdk]')) {
-            const s = document.createElement("script");
-            s.src = desmosMount.dataset.src;
-            s.dataset.desmosSdk = "1";
-            s.onload = initDesmos;
-            document.head.appendChild(s);
           }
         } else {
           setBlockVisible(desmosBox, false, () => {

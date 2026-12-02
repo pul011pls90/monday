@@ -124,19 +124,33 @@
       root.style.setProperty("--calc-bottom", `${Math.max(0, bottom)}px`);
       if (calc && calc.resize) calc.resize();
     };
-    const fail = () => { box.innerHTML = `<p class="muted small" style="padding:16px">${box.dataset.fail}</p>`; loading = false; };
+    const fail = () => {
+      box.textContent = "";
+      const p = document.createElement("p");
+      p.className = "muted small";
+      p.style.padding = "16px";
+      p.textContent = box.dataset.fail || "Calculator failed to load.";
+      box.appendChild(p);
+      loading = false;
+    };
     const load = () => {
       if (calc || loading) return;
+      if (!window.MondayCalcProvider) { fail(); return; }
       loading = true;
-      const s = document.createElement("script");
-      s.src = box.dataset.src;
-      s.onload = () => {
-        box.innerHTML = "";
-        try { calc = window.Desmos.GraphingCalculator(box, { keypad: true, expressions: true, settingsMenu: false, border: false }); }
-        catch (_) { fail(); }
-      };
-      s.onerror = fail;
-      document.head.appendChild(s);
+      window.MondayCalcProvider.create(box, {
+        provider: box.dataset.provider || "jsxgraph",
+        desmosSrc: box.dataset.desmosSrc || "",
+        jsxgraphJs: box.dataset.jsxgraphJs || "",
+        jsxgraphCss: box.dataset.jsxgraphCss || "",
+        fallbackNotice: box.dataset.fallbackNotice || "",
+        labels: {
+          reset: box.dataset.reset || "Сброс",
+          invalidExpr: box.dataset.invalidExpr || "",
+        },
+      }).then((api) => {
+        calc = api;
+        loading = false;
+      }).catch(fail);
     };
     const open = (on) => {
       pane.hidden = !on;

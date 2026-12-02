@@ -188,6 +188,22 @@
       </div>
       <div class="set-line">
         <div class="set-line__main">
+          <div class="set-edit__value">{{ _("Графический калькулятор") }}: {{ "Desmos" if CALCULATOR_PROVIDER == 'desmos' else "JSXGraph + KaTeX" }}</div>
+          <div class="small muted set-edit__sub">
+            {% if not DESMOS_ENABLED %}
+              {{ _("Desmos не включён (ключ API не настроен на сервере) — используется JSXGraph + KaTeX.") }}
+            {% else %}
+              {{ _("Выбери движок для построения графиков и формул.") }}
+            {% endif %}
+          </div>
+        </div>
+        <div class="settings-chips">
+          <label class="cb-chip"><input type="radio" name="calculator_provider" value="jsxgraph" {{ 'checked' if CALCULATOR_PROVIDER != 'desmos' }}><span>JSXGraph + KaTeX</span></label>
+          <label class="cb-chip{{ ' is-disabled' if not DESMOS_ENABLED }}"><input type="radio" name="calculator_provider" value="desmos" {{ 'checked' if CALCULATOR_PROVIDER == 'desmos' }} {{ 'disabled' if not DESMOS_ENABLED }}><span>Desmos</span></label>
+        </div>
+      </div>
+      <div class="set-line">
+        <div class="set-line__main">
           <div class="set-edit__value">{{ _("Показывать ответ") }}: {{ _("В конце") if PREFS.session_explain == 'end' else _("Сразу") }}</div>
           <div class="small muted set-edit__sub">{{ _("Что выбрано заранее при сборке сессии.") }}</div>
         </div>

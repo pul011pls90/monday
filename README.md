@@ -230,3 +230,11 @@ Tesla interactive graphs, Monday Report sharing image, payments, mobile app wrap
 Free plan notes: the site sleeps after ~15 minutes without visitors (the first visit then takes about a minute),
 and the database is rebuilt from demo data on each restart — use it for demos only, never for real students. Add the Render address to the Desmos key's
 allowed sites at desmos.com/my-api.
+
+## Graphing Calculator & Licenses
+
+- **Per-student provider (`student_profile.calculator_provider`):** Students choose between **JSXGraph + KaTeX** (default, open source, no API key required) and **Desmos** in `/profile#study`.
+- **Enabling Desmos (`DESMOS_API_KEY`):** Set `DESMOS_API_KEY` in the server environment (never commit keys or use Desmos's public demo key). When `DESMOS_API_KEY` is unset, Desmos is disabled in Settings (`"Desmos не включён"`) and `JSXGraph + KaTeX` is used everywhere. If Desmos fails to load at runtime, the calculator falls back to JSXGraph + KaTeX with a short notice.
+- **Bundled Math Libraries & Licenses:**
+  - **JSXGraph** (`v1.10.1`, `monday/static/vendor/jsxgraph/`): dual-licensed under **LGPL-3.0** and **MIT**.
+  - **KaTeX** (`monday/static/vendor/katex/`): **MIT** License.

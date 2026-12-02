@@ -1689,6 +1689,10 @@ def profile():
             current_user.set_prefs(bank_timer=bool(request.form.get("bank_timer")), calc_open=bool(request.form.get("calc_open")),
                                    bank_view="one" if request.form.get("bank_view") == "one" else "sheet",
                                    session_explain="end" if request.form.get("session_explain") == "end" else "now")
+            req_provider = (request.form.get("calculator_provider") or "").strip().lower()
+            if req_provider in ("jsxgraph", "desmos"):
+                desmos_ok = bool((current_app.config.get("DESMOS_API_KEY") or "").strip())
+                p.calculator_provider = "desmos" if (req_provider == "desmos" and desmos_ok) else "jsxgraph"
             db.session.commit()
             flash(_("Настройки практики сохранены."), "success")
             return redirect(url_for("student.profile") + "#study")

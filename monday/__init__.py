@@ -580,10 +580,19 @@ def _register_template_helpers(app):
                 "daily_limit": int(app.config.get("FREE_DAILY_QUESTION_LIMIT", 10) or 10),
                 "daily_remaining": int(app.config.get("FREE_DAILY_QUESTION_LIMIT", 10) or 10),
             }
+        desmos_enabled = bool((app.config.get("DESMOS_API_KEY") or "").strip())
+        raw_provider = (
+            getattr(current_user.profile, "calculator_provider", "jsxgraph")
+            if current_user.is_authenticated and getattr(current_user, "profile", None)
+            else "jsxgraph"
+        )
+        calc_provider = "desmos" if (raw_provider == "desmos" and desmos_enabled) else "jsxgraph"
         return {
             "THEME": theme if theme in ("light", "dark") else "light",
             "THEME_AUTO": theme == "system",
             "PREFS": prefs,
+            "DESMOS_ENABLED": desmos_enabled,
+            "CALCULATOR_PROVIDER": calc_provider,
             "SIM_ADMIN": sim_admin,
             "SIM_ROLES": SIM_ROLES,
             "SUBSCRIPTION_STATUS": sub_status,

@@ -553,6 +553,19 @@ details[open] > .t-add-card__sum::before { transform: rotate(90deg); }
   .calc-pane__resize, .calc-pane__hint { display: none; }
   .has-calc .calc-shift { margin-left: auto !important; margin-right: auto !important; }
 }
+.cb-chip.is-disabled { opacity: .55; cursor: not-allowed; }
+.jxg-calc { display: flex; flex-direction: column; gap: 8px; padding: 10px; height: 100%; min-height: 300px; box-sizing: border-box; }
+.jxg-calc__notice { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft, #FDF6DD); color: var(--warn, #9A6A00); border: 1px solid var(--line); }
+.jxg-calc__bar { display: flex; align-items: center; gap: 8px; }
+.jxg-calc__input { flex: 1; min-width: 0; }
+.jxg-calc__katex { min-height: 28px; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); overflow-x: auto; }
+.jxg-calc__err { color: var(--bad, #C93A3A); }
+.jxg-calc__sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 10px; }
+.jxg-calc__slider { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); }
+.jxg-calc__slider input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.jxg-calc__sname { font-weight: 700; white-space: nowrap; }
+.jxg-calc__sval { min-width: 28px; text-align: right; color: var(--muted); }
+.jxg-calc__board { flex: 1; min-height: 220px; width: 100%; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; overflow: hidden; }
 
 /* ---------------------------------------------------------------- question bank */
 .bank-exam .select { min-width: 140px; }
