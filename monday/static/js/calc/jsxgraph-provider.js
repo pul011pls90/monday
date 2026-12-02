@@ -249,6 +249,52 @@
     el.textContent = tex;
   }
 
+  const COLORS = ["#1F4FE0", "#1E8E5A", "#C93A3A", "#7C3AED"];
+  const MAX_EXPRS = 4;
+  const PARAMS = ["a", "b", "c"];
+  const KEYS = [
+    { label: "x²", insert: "^2" },
+    { label: "√", insert: "sqrt(" },
+    { label: "π", insert: "pi" },
+    { label: "sin", insert: "sin(" },
+    { label: "cos", insert: "cos(" },
+    { label: "|x|", insert: "abs(" },
+    { label: "/", insert: "/" },
+    { label: "^", insert: "^" },
+  ];
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+
+  function isDark() {
+    return document.documentElement.getAttribute("data-theme") === "dark";
+  }
+
+  function boardTheme() {
+    return isDark()
+      ? { axis: "#9AA0AE", grid: "#2A2E37", label: "#C9CDD6" }
+      : { axis: "#5B6170", grid: "#E3E6EC", label: "#3A3F4B" };
+  }
+
+  // which of a, b, c an expression uses (tokenizer splits "ax" into a·x)
+  function usedParams(expr) {
+    const out = new Set();
+    try {
+      tokenize(expr).forEach((t) => { if (t.t === "id" && PARAMS.includes(t.v)) out.add(t.v); });
+    } catch (_) {}
+    return out;
+  }
+
+  function fmt(v) {
+    if (!Number.isFinite(v)) return "—";
+    const r = Math.round(v * 100) / 100;
+    return (Object.is(r, -0) ? 0 : r).toFixed(2).replace(/\.?0+$/, "") || "0";
+  }
+
   function create(container, opts) {
     const options = opts || {};
     const labels = options.labels || {};
@@ -260,65 +306,149 @@
     ];
 
     container.textContent = "";
-    const wrap = document.createElement("div");
-    wrap.className = "jxg-calc";
+    const wrap = el("div", "jxg-calc");
 
-    const noticeEl = document.createElement("div");
-    noticeEl.className = "jxg-calc__notice small";
+    const noticeEl = el("div", "jxg-calc__notice small");
     noticeEl.hidden = true;
     wrap.appendChild(noticeEl);
 
-    const eqRow = document.createElement("div");
-    eqRow.className = "jxg-calc__bar";
-    const eqInput = document.createElement("input");
-    eqInput.type = "text";
-    eqInput.className = "input input--sm input--mono jxg-calc__input";
-    eqInput.value = defaultExpr;
-    eqInput.setAttribute("aria-label", labels.exprLabel || "Equation");
-    eqInput.placeholder = "y = ax^2 + bx + c";
-    eqInput.spellcheck = false;
-    eqInput.autocomplete = "off";
-
-    const resetBtn = document.createElement("button");
+    // header: title + reset
+    const bar = el("div", "jxg-calc__bar");
+    bar.appendChild(el("span", "jxg-calc__title", labels.title || "Графики"));
+    const resetBtn = el("button", "btn btn--secondary btn--sm", labels.reset || "Сброс");
     resetBtn.type = "button";
-    resetBtn.className = "btn btn--secondary btn--sm";
-    resetBtn.textContent = labels.reset || "Сброс";
-    eqRow.appendChild(eqInput);
-    eqRow.appendChild(resetBtn);
-    wrap.appendChild(eqRow);
+    bar.appendChild(resetBtn);
+    wrap.appendChild(bar);
 
-    const katexBar = document.createElement("div");
-    katexBar.className = "jxg-calc__katex";
-    wrap.appendChild(katexBar);
+    // expression list
+    const listEl = el("div", "jxg-calc__list");
+    wrap.appendChild(listEl);
+    const addBtn = el("button", "btn btn--ghost btn--sm jxg-calc__add", "+ " + (labels.addExpr || "Добавить выражение"));
+    addBtn.type = "button";
+    wrap.appendChild(addBtn);
 
-    const errEl = document.createElement("div");
-    errEl.className = "jxg-calc__err small";
-    errEl.hidden = true;
-    wrap.appendChild(errEl);
+    // quick-insert keypad
+    const keys = el("div", "jxg-calc__keys");
+    keys.setAttribute("role", "group");
+    keys.setAttribute("aria-label", labels.keypad || "Быстрый ввод");
+    KEYS.forEach((k) => {
+      const b = el("button", "jxg-calc__key", k.label);
+      b.type = "button";
+      b.dataset.insert = k.insert;
+      b.tabIndex = -1;
+      keys.appendChild(b);
+    });
+    wrap.appendChild(keys);
 
-    const slidersWrap = document.createElement("div");
-    slidersWrap.className = "jxg-calc__sliders";
+    const slidersWrap = el("div", "jxg-calc__sliders");
     wrap.appendChild(slidersWrap);
 
+    // board with readout and zoom/center controls
+    const stage = el("div", "jxg-calc__stage");
+    const tools = el("div", "jxg-calc__tools");
+    const readout = el("span", "jxg-calc__readout num");
+    readout.setAttribute("aria-live", "polite");
+    readout.hidden = true;
+    const zoomIn = el("button", "jxg-calc__tool", "+");
+    const zoomOut = el("button", "jxg-calc__tool", "−");
+    const centerBtn = el("button", "jxg-calc__tool jxg-calc__tool--wide", labels.center || "Центр");
+    [zoomIn, zoomOut, centerBtn].forEach((b) => { b.type = "button"; });
+    zoomIn.setAttribute("aria-label", labels.zoomIn || "Приблизить");
+    zoomOut.setAttribute("aria-label", labels.zoomOut || "Отдалить");
+    tools.appendChild(readout);
+    tools.appendChild(zoomIn);
+    tools.appendChild(zoomOut);
+    tools.appendChild(centerBtn);
+    stage.appendChild(tools);
     const boardId = "jxg-board-" + Math.random().toString(36).slice(2, 9);
-    const boardEl = document.createElement("div");
+    const boardEl = el("div", "jxg-calc__board jxgbox");
     boardEl.id = boardId;
-    boardEl.className = "jxg-calc__board jxgbox";
-    wrap.appendChild(boardEl);
+    stage.appendChild(boardEl);
+    wrap.appendChild(stage);
 
     container.appendChild(wrap);
 
     let board = null;
     let plottedCurves = [];
     let gliderPoint = null;
-    let compiledFns = [];
     let paramState = {};
-    let sliderDefs = defaultSliders.map((s) => Object.assign({}, s));
-    let currentExprs = [defaultExpr];
+    let sliderRows = {};
+    let rows = [];          // [{expr, input, katex, err, swatch, del}]
+    let activeInput = null;
     let lastW = 0;
     let lastH = 0;
     let resizeTimer = null;
 
+    /* ---------- expression rows ---------- */
+    function addRow(value, focus) {
+      if (rows.length >= MAX_EXPRS) return null;
+      const row = el("div", "jxg-calc__row");
+      const swatch = el("span", "jxg-calc__swatch");
+      const input = el("input", "input input--sm input--mono jxg-calc__input");
+      input.type = "text";
+      input.value = value || "";
+      input.placeholder = rows.length ? "y = 2x + 1" : "y = ax^2 + bx + c";
+      input.spellcheck = false;
+      input.autocomplete = "off";
+      const del = el("button", "jxg-calc__del", "×");
+      del.type = "button";
+      const katex = el("div", "jxg-calc__katex");
+      const err = el("div", "jxg-calc__err small");
+      err.hidden = true;
+      const line = el("div", "jxg-calc__line");
+      line.appendChild(swatch);
+      line.appendChild(input);
+      line.appendChild(del);
+      row.appendChild(line);
+      row.appendChild(katex);
+      row.appendChild(err);
+      listEl.appendChild(row);
+      const entry = { input, katex, err, swatch, del, row };
+      rows.push(entry);
+      input.addEventListener("input", redraw);
+      input.addEventListener("focus", () => { activeInput = input; });
+      del.addEventListener("click", () => removeRow(entry));
+      if (focus) input.focus();
+      syncRows();
+      return entry;
+    }
+
+    function removeRow(entry) {
+      if (rows.length === 1) {
+        entry.input.value = "";
+      } else {
+        entry.row.remove();
+        rows = rows.filter((r) => r !== entry);
+        if (activeInput === entry.input) activeInput = null;
+      }
+      syncRows();
+      redraw();
+    }
+
+    function syncRows() {
+      rows.forEach((r, i) => {
+        r.swatch.style.background = COLORS[i % COLORS.length];
+        r.input.setAttribute("aria-label", (labels.exprLabel || "Выражение") + " " + (i + 1));
+        r.del.setAttribute("aria-label", (labels.removeExpr || "Удалить выражение") + " " + (i + 1));
+      });
+      addBtn.hidden = rows.length >= MAX_EXPRS;
+    }
+
+    function setExprs(list) {
+      const vals = (list.length ? list : [""]).slice(0, MAX_EXPRS);
+      while (rows.length > vals.length) {
+        const r = rows.pop();
+        r.row.remove();
+      }
+      vals.forEach((v, i) => {
+        if (rows[i]) rows[i].input.value = v;
+        else addRow(v, false);
+      });
+      syncRows();
+      redraw();
+    }
+
+    /* ---------- board sizing ---------- */
     function fitSquareBox(preserveView) {
       if (!board) return;
       const w = boardEl.clientWidth;
@@ -340,6 +470,18 @@
       board.setBoundingBox([cx - halfX, cy + halfY, cx + halfX, cy - halfY], false);
     }
 
+    function zoomBy(factor) {
+      if (!board) return;
+      const bb = board.getBoundingBox();
+      const cx = (bb[0] + bb[2]) / 2;
+      const cy = (bb[1] + bb[3]) / 2;
+      const hx = ((bb[2] - bb[0]) / 2) * factor;
+      const hy = ((bb[1] - bb[3]) / 2) * factor;
+      if (hy < 0.05 || hy > 5000) return;
+      board.setBoundingBox([cx - hx, cy + hy, cx + hx, cy - hy], false);
+      board.update();
+    }
+
     function applyResize() {
       if (!board) return;
       boardEl.style.width = "100%";
@@ -352,9 +494,7 @@
       lastH = h;
       if (board.resizeContainer) {
         board.resizeContainer(w, h, false, false);
-        if (board.renderer && board.renderer.resize) {
-          board.renderer.resize(w, h);
-        }
+        if (board.renderer && board.renderer.resize) board.renderer.resize(w, h);
         const svg = boardEl.querySelector("svg");
         if (svg) {
           svg.setAttribute("width", String(w));
@@ -367,39 +507,70 @@
       board.update();
     }
 
+    function applyTheme() {
+      if (!board) return;
+      const th = boardTheme();
+      try {
+        const axes = board.defaultAxes || {};
+        ["x", "y"].forEach((k) => {
+          const ax = axes[k];
+          if (!ax) return;
+          ax.setAttribute({ strokeColor: th.axis, highlightStrokeColor: th.axis });
+          const ticks = ax.defaultTicks || (ax.ticks && ax.ticks[0]);
+          if (ticks) {
+            ticks.setAttribute({ strokeColor: th.grid, highlightStrokeColor: th.grid });
+            (ticks.labels || []).forEach((lb) => lb && lb.setAttribute && lb.setAttribute({ strokeColor: th.label, highlightStrokeColor: th.label }));
+          }
+        });
+        (board.grids || []).forEach((g) => g.setAttribute({ strokeColor: th.grid, strokeOpacity: 1, highlightStrokeColor: th.grid }));
+      } catch (_) {}
+      board.update();
+    }
+
+    /* ---------- sliders ---------- */
     function buildSliders(defs) {
-      sliderDefs = defs.map((s) => Object.assign({}, s));
       slidersWrap.textContent = "";
       paramState = {};
-      sliderDefs.forEach((s) => {
+      sliderRows = {};
+      defs.forEach((s) => {
         paramState[s.name] = Number(s.value);
-        const row = document.createElement("label");
-        row.className = "jxg-calc__slider";
-        const nameSpan = document.createElement("span");
-        nameSpan.className = "jxg-calc__sname";
-        nameSpan.textContent = s.name + " =";
-        const range = document.createElement("input");
+        const row = el("label", "jxg-calc__slider");
+        const nameSpan = el("span", "jxg-calc__sname", s.name + " =");
+        const range = el("input");
         range.type = "range";
         range.min = String(s.min);
         range.max = String(s.max);
         range.step = String(s.step);
         range.value = String(s.value);
-        const valSpan = document.createElement("span");
-        valSpan.className = "jxg-calc__sval num";
-        valSpan.textContent = Number(s.value).toFixed(1);
+        const valSpan = el("span", "jxg-calc__sval num", Number(s.value).toFixed(1));
         range.addEventListener("input", () => {
           const v = Number(range.value);
           paramState[s.name] = v;
           valSpan.textContent = v.toFixed(1);
           if (board) board.update();
+          updateReadout();
         });
         row.appendChild(nameSpan);
         row.appendChild(range);
         row.appendChild(valSpan);
         slidersWrap.appendChild(row);
+        sliderRows[s.name] = row;
       });
     }
 
+    function showUsedSliders(exprs) {
+      const used = new Set();
+      exprs.forEach((ex) => usedParams(ex).forEach((p) => used.add(p)));
+      let any = false;
+      Object.keys(sliderRows).forEach((name) => {
+        const on = used.has(name);
+        sliderRows[name].hidden = !on;
+        any = any || on;
+      });
+      slidersWrap.hidden = !any;
+    }
+
+    /* ---------- plotting ---------- */
     function clearCurves() {
       if (!board) return;
       if (gliderPoint) {
@@ -410,34 +581,41 @@
         try { board.removeObject(obj); } catch (_) {}
       });
       plottedCurves = [];
+      readout.hidden = true;
+    }
+
+    function updateReadout() {
+      if (!gliderPoint) { readout.hidden = true; return; }
+      readout.textContent = "(" + fmt(gliderPoint.X()) + "; " + fmt(gliderPoint.Y()) + ")";
+      readout.hidden = false;
     }
 
     function redraw() {
-      errEl.hidden = true;
-      const nonEmpty = currentExprs.map((s) => String(s || "").trim()).filter(Boolean);
-      renderKatexSafe(katexBar, nonEmpty.length ? toLatex(nonEmpty[0]) : "");
-      if (!nonEmpty.length) {
-        clearCurves();
-        return;
-      }
-      compiledFns = [];
       const allowedVars = new Set(["x"].concat(Object.keys(paramState)));
-      try {
-        nonEmpty.forEach((ex) => {
-          validateVariables(ex, allowedVars);
-          compiledFns.push(compileExpr(ex));
-        });
-      } catch (err) {
-        if (window.console && console.error) console.error("[JSXGraph calc] parse error:", err);
-        errEl.textContent = labels.invalidExpr || "Can't read this expression";
-        errEl.hidden = false;
-        return;
-      }
+      const compiled = [];   // [{fn, color}]
+      const exprs = [];
+      rows.forEach((r, i) => {
+        const raw = String(r.input.value || "").trim();
+        r.err.hidden = true;
+        r.row.classList.remove("is-bad");
+        if (!raw) { renderKatexSafe(r.katex, ""); r.katex.hidden = true; return; }
+        r.katex.hidden = false;
+        renderKatexSafe(r.katex, toLatex(raw));
+        exprs.push(raw);
+        try {
+          validateVariables(raw, allowedVars);
+          compiled.push({ fn: compileExpr(raw), color: COLORS[i % COLORS.length] });
+        } catch (err) {
+          r.err.textContent = labels.invalidExpr || "Не получается прочитать выражение";
+          r.err.hidden = false;
+          r.row.classList.add("is-bad");
+        }
+      });
+      showUsedSliders(exprs);
       if (!board) return;
       clearCurves();
-      const colors = ["#1F4FE0", "#1E8E5A", "#C93A3A", "#7C3AED"];
       try {
-        compiledFns.forEach((fn, idx) => {
+        compiled.forEach(({ fn, color }, idx) => {
           const curve = board.create(
             "curve",
             [
@@ -446,7 +624,7 @@
               () => board.getBoundingBox()[0],
               () => board.getBoundingBox()[2],
             ],
-            { strokeColor: colors[idx % colors.length], strokeWidth: 2.5 }
+            { strokeColor: color, highlightStrokeColor: color, strokeWidth: 2.5 }
           );
           plottedCurves.push(curve);
           if (idx === 0) {
@@ -459,26 +637,43 @@
                   strokeColor: "#153893",
                   fillColor: "#FFFFFF",
                 });
+                gliderPoint.on("drag", updateReadout);
                 break;
               }
             }
           }
         });
         board.update();
+        updateReadout();
       } catch (err) {
         if (window.console && console.error) console.error("[JSXGraph calc] plot error:", err);
-        errEl.textContent = labels.invalidExpr || "Can't read this expression";
-        errEl.hidden = false;
       }
     }
 
-    buildSliders(sliderDefs);
-    renderKatexSafe(katexBar, toLatex(defaultExpr));
-
-    eqInput.addEventListener("input", () => {
-      currentExprs = [eqInput.value];
+    /* ---------- keypad: insert at the cursor of the last focused input ---------- */
+    keys.addEventListener("mousedown", (e) => { if (e.target.closest(".jxg-calc__key")) e.preventDefault(); });
+    keys.addEventListener("click", (e) => {
+      const b = e.target.closest(".jxg-calc__key");
+      if (!b) return;
+      const input = activeInput && activeInput.isConnected ? activeInput : rows[rows.length - 1].input;
+      const ins = b.dataset.insert;
+      const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+      const end = input.selectionEnd == null ? start : input.selectionEnd;
+      input.value = input.value.slice(0, start) + ins + input.value.slice(end);
+      input.focus();
+      const at = start + ins.length;
+      try { input.setSelectionRange(at, at); } catch (_) {}
       redraw();
     });
+
+    addBtn.addEventListener("click", () => addRow("", true));
+    zoomIn.addEventListener("click", () => zoomBy(0.8));
+    zoomOut.addEventListener("click", () => zoomBy(1.25));
+    centerBtn.addEventListener("click", () => { fitSquareBox(false); if (board) board.update(); });
+
+    buildSliders(defaultSliders);
+    addRow(defaultExpr, false);
+    redraw();
 
     const api = {
       showNotice(msg) {
@@ -487,28 +682,22 @@
         noticeEl.hidden = false;
       },
       renderEquation(expr) {
-        currentExprs = [String(expr || "")];
-        eqInput.value = currentExprs[0];
-        redraw();
+        setExprs([String(expr || "")]);
       },
       plotFunctions(exprs) {
         const list = Array.isArray(exprs) ? exprs.filter(Boolean) : [exprs];
-        currentExprs = list.map(String);
-        eqInput.value = currentExprs[0] || "";
-        redraw();
+        setExprs(list.map(String));
       },
       addSliders(defs) {
         if (Array.isArray(defs) && defs.length) buildSliders(defs);
         redraw();
       },
       reset() {
-        currentExprs = [];
-        eqInput.value = "";
-        errEl.hidden = true;
         buildSliders(defaultSliders);
+        setExprs([]);
         clearCurves();
-        renderKatexSafe(katexBar, "");
         fitSquareBox();
+        if (board) board.update();
       },
       resize() {
         applyResize();
@@ -520,11 +709,8 @@
     function waitForVisibleSize() {
       return new Promise((resolve) => {
         const check = () => {
-          if (boardEl.clientWidth > 0 && boardEl.clientHeight > 0) {
-            resolve();
-          } else {
-            window.requestAnimationFrame(check);
-          }
+          if (boardEl.clientWidth > 0 && boardEl.clientHeight > 0) resolve();
+          else window.requestAnimationFrame(check);
         };
         window.requestAnimationFrame(check);
       });
@@ -537,17 +723,26 @@
       lastH = h;
       const halfY = 10;
       const halfX = halfY * (w / h);
+      const th = boardTheme();
       board = JXG.JSXGraph.initBoard(boardId, {
         boundingbox: [-halfX, halfY, halfX, -halfY],
         axis: true,
         grid: true,
         showCopyright: false,
-        showNavigation: true,
+        showNavigation: false,
         pan: { enabled: true, needShift: false },
         zoom: { wheel: true, pinch: true },
+        defaultAxes: {
+          x: { strokeColor: th.axis, ticks: { strokeColor: th.grid, label: { strokeColor: th.label } } },
+          y: { strokeColor: th.axis, ticks: { strokeColor: th.grid, label: { strokeColor: th.label } } },
+        },
       });
       boardEl.style.width = "100%";
       boardEl.style.height = "";
+      applyTheme();
+      if (typeof window.MutationObserver === "function") {
+        new window.MutationObserver(applyTheme).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+      }
       if (typeof window.ResizeObserver === "function") {
         const ro = new window.ResizeObserver(() => {
           if (resizeTimer) window.clearTimeout(resizeTimer);

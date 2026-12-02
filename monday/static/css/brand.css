@@ -561,17 +561,41 @@ details[open] > .t-add-card__sum::before { transform: rotate(90deg); }
 }
 .cb-chip.is-disabled { opacity: .55; cursor: not-allowed; }
 .jxg-calc { display: flex; flex-direction: column; gap: 8px; padding: 10px; width: 100%; min-width: 0; height: 100%; min-height: 340px; box-sizing: border-box; }
+.jxg-calc > * { flex-shrink: 0; }
+.jxg-calc > .jxg-calc__stage { flex-shrink: 1; }
 .jxg-calc__notice { padding: 6px 10px; border-radius: 8px; background: var(--warn-soft, #FDF6DD); color: var(--warn, #9A6A00); border: 1px solid var(--line); }
-.jxg-calc__bar { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.jxg-calc__bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+.jxg-calc__title { font-weight: 700; font-size: 14px; }
+.jxg-calc__list { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.jxg-calc__row { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.jxg-calc__line { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.jxg-calc__swatch { flex: none; width: 10px; height: 28px; border-radius: 999px; }
 .jxg-calc__input { flex: 1; min-width: 0; }
-.jxg-calc__katex { min-height: 28px; padding: 4px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); overflow-x: auto; }
-.jxg-calc__err { color: var(--bad, #C93A3A); }
+.jxg-calc__row.is-bad .jxg-calc__input { border-color: var(--bad); }
+.jxg-calc__del { flex: none; width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+.jxg-calc__del:hover { color: var(--bad); border-color: var(--bad); }
+.jxg-calc__katex { min-height: 26px; margin-left: 16px; padding: 3px 8px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); overflow-x: auto; }
+.jxg-calc__katex[hidden] { display: none; }
+.jxg-calc__err { margin-left: 16px; color: var(--bad, #C93A3A); }
+.jxg-calc__add { align-self: flex-start; }
+.jxg-calc__add[hidden] { display: none; }
+.jxg-calc__keys { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
+.jxg-calc__key { flex: none; min-width: 36px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: 600 13px/1 var(--font); cursor: pointer; }
+.jxg-calc__key:hover { border-color: var(--line-strong); }
 .jxg-calc__sliders { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 6px 10px; min-width: 0; }
+.jxg-calc__sliders[hidden], .jxg-calc__slider[hidden] { display: none; }
 .jxg-calc__slider { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); min-width: 0; }
 .jxg-calc__slider input[type="range"] { flex: 1; min-width: 0; accent-color: var(--accent); }
 .jxg-calc__sname { font-weight: 700; white-space: nowrap; }
 .jxg-calc__sval { min-width: 28px; text-align: right; color: var(--muted); }
+.jxg-calc__stage { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.jxg-calc__tools { position: absolute; top: 8px; right: 8px; z-index: 5; display: flex; align-items: center; gap: 4px; }
+.jxg-calc__readout { padding: 4px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); font-size: 12px; font-weight: 600; color: var(--text); }
+.jxg-calc__readout[hidden] { display: none; }
+.jxg-calc__tool { min-width: 32px; height: 32px; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 700 14px/1 var(--font); cursor: pointer; }
+.jxg-calc__tool--wide { font-size: 12px; }
 .jxg-calc__board { flex: 1 1 auto; width: 100%; min-width: 0; min-height: 300px; aspect-ratio: 1 / 1; height: auto; border-radius: 10px; border: 1px solid var(--line); background: #FFFFFF; overflow: hidden; }
+[data-theme="dark"] .jxg-calc__board { background: var(--surface-2); }
 .jxg-calc__board svg { display: block; width: 100% !important; height: 100% !important; }
 
 /* ---------------------------------------------------------------- question bank */

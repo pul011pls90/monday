@@ -637,3 +637,99 @@ def test_playwright_sheet_layout_nav_results_and_alignment(tmp_path):
             browser.close()
     finally:
         server.shutdown()
+
+
+def test_playwright_jsxgraph_multi_expressions_sliders_readout_zoom_keypad_dark(tmp_path):
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+
+    app = _make_app(tmp_path, desmos_key="")
+    _, work_id = _seed_student_and_sat_work(app)
+    app.config["SERVER_NAME"] = None
+    server = make_server("127.0.0.1", 0, app)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+    paths = "() => Array.from(document.querySelectorAll('.jxg-calc__board svg path')).map(p => p.getAttribute('stroke')).filter(c => ['#1F4FE0', '#1E8E5A', '#C93A3A', '#7C3AED'].includes(c))"
+    bbox = "() => { const s = document.querySelector('.jxg-calc__board'); return s && window.JXG ? Object.values(JXG.boards)[0].getBoundingBox().map(v => Math.round(v * 100) / 100) : null }"
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)) if "ViewTransition" not in str(e) else None)
+            page.goto(f"{base}/login", wait_until="networkidle")
+            page.fill('input[name="email"]', "calc_stu@monday.kg")
+            page.fill('input[name="password"]', "Pass12345!")
+            page.click('button[type="submit"]')
+            page.wait_for_load_state("networkidle")
+            page.goto(f"{base}/works/{work_id}", wait_until="networkidle")
+            page.click('form[action$="/start"] button[type="submit"]')
+            page.wait_for_load_state("networkidle")
+            page.click("[data-calc-open]")
+            page.locator(".jxg-calc__board svg").wait_for(state="visible", timeout=5000)
+
+            # sliders show for a, b, c and hide for 2x + 1
+            assert page.locator(".jxg-calc__sliders").is_visible()
+            page.fill(".jxg-calc__input", "2x + 1")
+            assert page.locator(".jxg-calc__sliders").is_hidden()
+            page.fill(".jxg-calc__input", "ax^2")
+            assert page.locator(".jxg-calc__sliders").is_visible()
+            assert page.locator(".jxg-calc__slider:visible").count() == 1
+
+            # two expressions -> two distinctly coloured curves; removing one leaves the other
+            page.click(".jxg-calc__add")
+            page.locator(".jxg-calc__input").nth(1).fill("2x+1")
+            strokes = page.evaluate(paths)
+            assert len(set(strokes)) == 2, strokes
+            page.locator(".jxg-calc__del").first.click()
+            assert page.locator(".jxg-calc__input").count() == 1
+            assert page.input_value(".jxg-calc__input") == "2x+1"
+            assert len(page.evaluate(paths)) == 1
+            for _ in range(3):
+                page.click(".jxg-calc__add")
+            assert page.locator(".jxg-calc__input").count() == 4 and page.locator(".jxg-calc__add").is_hidden()
+
+            # (x, y) readout follows the point P
+            readout = page.locator(".jxg-calc__readout")
+            assert readout.is_visible()
+            first = readout.inner_text()
+            px, py = page.evaluate("""() => {
+                const b = Object.values(JXG.boards)[0];
+                const g = b.objectsList.find(o => o.elType === 'glider');
+                const r = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                return [r.left + g.coords.scrCoords[1], r.top + g.coords.scrCoords[2]];
+            }""")
+            page.mouse.move(px, py)
+            page.mouse.down()
+            page.mouse.move(px + 60, py - 40, steps=6)
+            page.mouse.up()
+            assert readout.inner_text() != first
+
+            # zoom and center
+            b0 = page.evaluate(bbox)
+            page.click(".jxg-calc__tool >> text=+")
+            b1 = page.evaluate(bbox)
+            assert (b1[2] - b1[0]) < (b0[2] - b0[0])
+            page.click(".jxg-calc__tool >> text=−")
+            page.click(".jxg-calc__tool--wide")
+            b2 = page.evaluate(bbox)
+            assert b2[1] == 10 and b2[3] == -10 and abs(b2[0] + b2[2]) < 0.01
+
+            # keypad inserts at the cursor
+            inp = page.locator(".jxg-calc__input").first
+            inp.fill("2x+1")
+            inp.evaluate("el => { el.focus(); el.setSelectionRange(2, 2); }")
+            page.click(".jxg-calc__key >> text=x²")
+            assert inp.input_value() == "2x^2+1"
+
+            # dark board
+            page.evaluate("() => document.documentElement.setAttribute('data-theme', 'dark')")
+            bg = page.evaluate("() => getComputedStyle(document.querySelector('.jxg-calc__board')).backgroundColor")
+            assert bg != "rgb(255, 255, 255)", bg
+            assert not errs, errs
+            browser.close()
+    finally:
+        server.shutdown()
