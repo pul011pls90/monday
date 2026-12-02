@@ -121,21 +121,6 @@
     const cur = $(`[data-grid-panel="${tab.dataset.gridTab}"] .is-current`, gridPop);
     if (cur) cur.scrollIntoView({ block: "nearest" });
   }));
-  const scaleToggle = $("[data-scale-toggle]"), scale = $("[data-scale]");
-  if (scaleToggle && scale) {
-    scaleToggle.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-scale-mode-label]");
-      if (!btn) return;
-      const mode = btn.dataset.scaleModeLabel;
-      scale.dataset.scaleMode = mode;
-      $$("[data-scale-mode-label]", scaleToggle).forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("is-on", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      $$("[data-legend]").forEach((l) => { l.hidden = l.dataset.legend !== mode; });
-    });
-  }
 
   // keyboard: ← → move between questions (not while typing or in the calculator)
   document.addEventListener("keydown", (e) => {
@@ -149,7 +134,6 @@
   const explain = $("[data-explain]", form);
   const explainBtn = $("[data-explain-open]");
   const attemptsEl = $("[data-attempts]", form);
-  const checkedEl = $("[data-checked]");
   const given = () => {
     if (form.dataset.answerType === "number") return ($("input[name=given]", form).value || "").trim();
     const c = $("input[name=given]:checked", form);
@@ -192,12 +176,6 @@
       const data = await res.json();
       if (!res.ok) { say("feedback--bad", data.error || ""); return; }
       attemptsEl.textContent = data.attempts;
-      if (checkedEl) checkedEl.textContent = data.checked;
-      const curSeg = $(`[data-seg="${form.dataset.i}"]`);
-      if (curSeg) { curSeg.classList.toggle("is-ok", !!data.ok); curSeg.classList.toggle("is-bad", !data.ok); }
-      const okN = $("[data-count-ok]"), badN = $("[data-count-bad]");
-      if (okN) okN.textContent = $$(".bank-scale__seg.is-ok").length;
-      if (badN) badN.textContent = $$(".bank-scale__seg.is-bad").length;
       explainBtn.disabled = false;
       clearMarks();
       const chosen = $("input[name=given]:checked", form);

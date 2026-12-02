@@ -593,18 +593,11 @@ def test_playwright_sheet_layout_nav_results_and_alignment(tmp_path):
             assert page.locator("[data-grid-panel='levels']").is_visible()
             page.click("[data-grid-toggle]")
 
-            assert page.locator(".bank-scale__seg").count() == 5
-            assert page.locator(".bank-scale__seg.is-current").count() == 4
-            page.click("[data-scale-mode-label='levels']")
-            assert page.get_attribute("[data-scale]", "data-scale-mode") == "levels"
-            assert page.locator("[data-legend='levels']").is_visible()
-            assert not page.locator("[data-legend='status']").is_visible()
-            assert page.locator(".bank-scale__page .bank-scale__seg").count() == 4
+            assert page.locator(".bank-scale, [data-checked]").count() == 0
 
-            # Single-question view matches with same card, popover, scale, progress bar
+            # Single-question view: same card and popover, no progress row
             page.goto(f"{base}/bank/s/{bank_att_id}", wait_until="networkidle")
-            assert page.locator(".bank-nav .bank-scale__seg").count() == 5
-            assert page.locator(".bank-nav [data-checked]").is_visible()
+            assert page.locator(".bank-nav .bank-scale").count() == 0
             page.click("[data-grid-toggle]")
             page.locator("[data-grid-pop]").wait_for(state="visible", timeout=2000)
 

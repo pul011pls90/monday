@@ -89,7 +89,6 @@
       {% else %}<a class="btn btn--secondary" href="{{ url_for('bank.index', exam=exam) }}">{{ _("Завершить") }}</a>{% endif %}
     </div>
   </div>
-  {% include "partials/_bank_nav_scale.html" %}
 </div>
 
 {% with sat_ref=exam == 'SAT', entry_rules='sat' if exam == 'SAT' else None %}{% include "partials/tool_panes.html" %}{% endwith %}

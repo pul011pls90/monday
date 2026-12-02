@@ -100,7 +100,6 @@
           {% if p + 1 < pages|length %}<a class="btn btn--primary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p + 1) }}" data-next><span class="btn-label">{{ _("Вперёд") }}</span>{{ ui.icon('arrow-right', 18) }}</a>
           {% else %}<a class="btn btn--primary" href="{{ url_for('bank.index', exam=exam) }}">{{ _("Завершить") }}</a>{% endif %}
         </div>
-        {% include "partials/_bank_nav_scale.html" %}
       </nav>
   </form>
 </main>

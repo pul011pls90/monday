@@ -40,7 +40,7 @@
     math(ex);
   };
   const mark = (i, ok) => {
-    [card(i), row(i), form.querySelector(`[data-seg="${i}"]`)].forEach((el) => {
+    [card(i), row(i)].forEach((el) => {
       if (!el) return;
       el.classList.toggle("is-ok", ok);
       el.classList.toggle("is-bad", !ok);
@@ -51,9 +51,6 @@
     if (!b) { b = document.createElement("b"); fb.prepend(b); }
     b.textContent = ok ? form.dataset.okLabel : form.dataset.badLabel;
     $("[data-reveal-btn]", fb).hidden = false;
-    const okN = $("[data-count-ok]", form), badN = $("[data-count-bad]", form);
-    if (okN) okN.textContent = $$(".bank-scale__seg.is-ok", form).length;
-    if (badN) badN.textContent = $$(".bank-scale__seg.is-bad", form).length;
   };
 
   $("[data-check-page]", form).addEventListener("click", async (e) => {
@@ -69,9 +66,6 @@
       if (res.status !== 200) continue;
       mark(i, res.ok);
       if (res.explanation) showAnswer(i, res);
-      if (res.checked != null) {
-        $("[data-checked]", form).textContent = res.checked;
-      }
     }
     btn.disabled = false;
   });
@@ -101,21 +95,6 @@
       const cur = $(`[data-grid-panel="${tab.dataset.gridTab}"] .is-current`, gridPop);
       if (cur) cur.scrollIntoView({ block: "nearest" });
     }));
-  }
-  const scaleToggle = $("[data-scale-toggle]", form), scale = $("[data-scale]", form);
-  if (scaleToggle && scale) {
-    scaleToggle.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-scale-mode-label]");
-      if (!btn) return;
-      const mode = btn.dataset.scaleModeLabel;
-      scale.dataset.scaleMode = mode;
-      $$("[data-scale-mode-label]", scaleToggle).forEach((b) => {
-        const on = b === btn;
-        b.classList.toggle("is-on", on);
-        b.setAttribute("aria-pressed", String(on));
-      });
-      $$("[data-legend]", form).forEach((l) => { l.hidden = l.dataset.legend !== mode; });
-    });
   }
 
   form.addEventListener("click", async (e) => {
