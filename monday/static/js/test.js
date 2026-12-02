@@ -163,6 +163,13 @@
     $$("[data-calc-close]", pane).forEach((b) => b.addEventListener("click", () => open(false)));
     window.addEventListener("resize", () => { width = setWidth(width); if (!pane.hidden) place(); });
     window.addEventListener("scroll", () => { if (!pane.hidden) place(); }, { passive: true });
+    // the bars can change height after load (fonts, wrapping, a reopened pane): measure again, so the pane never runs under them
+    const replace = () => { if (!pane.hidden) place(); };
+    window.addEventListener("load", replace);
+    if (typeof window.ResizeObserver === "function") {
+      const ro = new ResizeObserver(replace);
+      [$("[data-calc-top]"), $("[data-calc-bottom]")].forEach((n) => n && ro.observe(n));
+    }
 
     // drag the right edge to resize; arrows work too
     const handle = $("[data-calc-resize]", pane);

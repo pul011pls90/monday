@@ -5785,3 +5785,12 @@ details.bank-meta > summary::-webkit-details-marker { display: none; }
   .set-hero__who { flex: 1 1 150px; }
   .set-hero__who h1 { font-size: 30px; }
 }
+
+/* JSXGraph in the side pane: like Desmos, the graph fills the room between the expressions and the bottom bar;
+   when there is too little room the pane scrolls instead of cutting the graph off */
+.calc-pane .desmos-box:has(.jxg-calc) { overflow-y: auto; overscroll-behavior: contain; }
+.calc-pane .jxg-calc { min-height: 100%; height: auto; }
+.calc-pane .jxg-calc__stage { flex: 1 1 0; min-height: 240px; }
+.calc-pane .jxg-calc__board { aspect-ratio: auto; height: auto; min-height: 240px; }
+/* long expression lists scroll on their own before they squeeze the graph */
+.calc-pane .jxg-calc__list { max-height: 38vh; overflow-y: auto; }

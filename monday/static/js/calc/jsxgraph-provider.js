@@ -749,6 +749,7 @@
           resizeTimer = window.setTimeout(applyResize, 50);
         });
         ro.observe(wrap);
+        ro.observe(boardEl);  // adding or removing an expression changes the room left for the graph
       }
       redraw();
       return api;
