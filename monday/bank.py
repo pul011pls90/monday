@@ -265,6 +265,10 @@ def start():
         if not ok_q or not allowed_plan:
             abort(403)
         plan = allowed_plan
+    # short questions first, long ones last (ORT: within each part), so a page reads easily and neighbours match in size
+    size = {q.id: print_height(q) for q in picked}
+    part = {q.id: (0 if exam == "ORT" and _is_compare(q.material) else 1) for q in picked}
+    plan.sort(key=lambda qid: (part.get(qid, 1), size.get(qid, 0)))
     att = Attempt(user=current_user, mode="bank", plan=plan, position=0, total=len(plan), draft={"exam": exam})
     db.session.add(att)
     db.session.commit()
@@ -371,6 +375,36 @@ def _is_wide(item):
     opts = item.get("options") or []
     return (_plain_len(item.get("text")) > 170 or any(_plain_len(o) > 42 for o in opts)
             or sum(_plain_len(o) for o in opts) > 150)
+
+
+_TALL = re.compile(r"\\(?:d?frac|sqrt|sum|int|begin|binom|overline)")
+
+
+def _lines(text, per_line):
+    """How many printed lines a piece of text takes: wrapped length, plus a line for each tall formula."""
+    if not text:
+        return 0
+    return max(1, -(-_plain_len(text) // per_line)) + min(3, len(_TALL.findall(text)))
+
+
+def print_height(q):
+    """Rough height of a question on the page, in lines. Used to order a bank session from short to long."""
+    get = q.get if isinstance(q, dict) else (lambda k, d=None: getattr(q, k, d))
+    material = get("material") or []
+    h = _lines(get("text"), 70)
+    for b in material:
+        b = b or {}
+        if b.get("type") == "passage":
+            h += _lines(b.get("text") or "", 70) + 2
+        elif b.get("type") == "table":
+            h += len(b.get("rows") or []) + 1
+        else:
+            h += 3
+    opts = get("options") or []
+    h += sum(_lines(o, 40) for o in opts) if opts else 1  # a typed answer: one hint line
+    if get("image_path"):
+        h += 12
+    return h
 
 
 BOOKLET_ROWS = 3  # rows of questions on one booklet page
