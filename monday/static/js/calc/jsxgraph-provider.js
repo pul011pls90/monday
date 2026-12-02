@@ -32,11 +32,40 @@
     return jsxLoading;
   }
 
-  /* ---- Safe recursive-descent math expression parser (no eval / Function) ---- */
+  const FUNCS = {
+    sin: Math.sin,
+    cos: Math.cos,
+    tan: Math.tan,
+    cot: (x) => 1 / Math.tan(x),
+    sec: (x) => 1 / Math.cos(x),
+    csc: (x) => 1 / Math.sin(x),
+    asin: Math.asin,
+    acos: Math.acos,
+    atan: Math.atan,
+    sqrt: Math.sqrt,
+    abs: Math.abs,
+    ln: Math.log,
+    log: Math.log10,
+    exp: Math.exp,
+  };
+  const KNOWN_NAMES = new Set(Object.keys(FUNCS).concat(["pi", "e"]));
+
+  /* ---- Safe expression pre-processor & recursive-descent parser ---- */
+  function preprocess(raw) {
+    let text = String(raw || "").trim().replace(/^\s*y\s*=\s*/i, "").trim();
+    if (!text) throw new Error("empty");
+    if (text.indexOf("=") !== -1) throw new Error("unexpected_equals");
+    return text
+      .replace(/[×·]/g, "*")
+      .replace(/[−–]/g, "-")
+      .replace(/π/g, "pi")
+      .replace(/(\d),(\d)/g, "$1.$2");
+  }
+
   function tokenize(src) {
-    const tokens = [];
+    const s = preprocess(src);
+    const rawTokens = [];
     let i = 0;
-    const s = String(src || "").replace(/−/g, "-").replace(/,/g, ".");
     while (i < s.length) {
       const ch = s[i];
       if (/\s/.test(ch)) { i++; continue; }
@@ -47,78 +76,69 @@
           if (s[i] === ".") dots++;
           num += s[i++];
         }
+        if (num === ".") throw new Error("bad_number");
         const val = Number(num);
         if (!Number.isFinite(val)) throw new Error("bad_number");
-        tokens.push({ t: "num", v: val });
+        rawTokens.push({ t: "num", v: val });
         continue;
       }
-      if (/[a-zA-Zπ]/.test(ch)) {
+      if (/[a-zA-Z]/.test(ch)) {
         let id = "";
-        while (i < s.length && /[a-zA-Z0-9_π]/.test(s[i])) id += s[i++];
-        tokens.push({ t: "id", v: id.toLowerCase() });
+        while (i < s.length && /[a-zA-Z]/.test(s[i])) id += s[i++];
+        const low = id.toLowerCase();
+        if (KNOWN_NAMES.has(low)) {
+          rawTokens.push({ t: "id", v: low });
+        } else {
+          // Split runs of letters (e.g. "ax" -> "a", "x"; "3sin" is already num + id)
+          let j = 0;
+          while (j < low.length) {
+            let matched = "";
+            for (const name of KNOWN_NAMES) {
+              if (name.length > 1 && low.startsWith(name, j) && name.length > matched.length) {
+                matched = name;
+              }
+            }
+            if (matched) {
+              rawTokens.push({ t: "id", v: matched });
+              j += matched.length;
+            } else {
+              rawTokens.push({ t: "id", v: low[j] });
+              j++;
+            }
+          }
+        }
         continue;
       }
       if ("+-*/^()".includes(ch)) {
-        tokens.push({ t: "op", v: ch });
+        rawTokens.push({ t: "op", v: ch });
         i++;
         continue;
       }
       throw new Error("bad_char");
     }
-    return tokens;
-  }
 
-  const FUNCS = {
-    sin: Math.sin,
-    cos: Math.cos,
-    tan: Math.tan,
-    sqrt: Math.sqrt,
-    abs: Math.abs,
-    ln: Math.log,
-    log: Math.log10,
-    exp: Math.exp,
-  };
-
-  function compileExpr(raw) {
-    let text = String(raw || "").trim();
-    if (!text) throw new Error("empty");
-    const eqIdx = text.indexOf("=");
-    if (eqIdx !== -1) text = text.slice(eqIdx + 1).trim();
-    if (!text) throw new Error("empty");
-    const rawTokens = tokenize(text);
-    // Insert implicit multiplication: e.g. 2x, 2(x), (x)(x+1), x(a), ax^2
+    // Insert implicit multiplication: 2x, ax, a(x+1), (x+1)(x-1), 2pi, 3sin(2x)
     const tokens = [];
-    for (let i = 0; i < rawTokens.length; i++) {
-      const cur = rawTokens[i];
-      if (i > 0) {
-        const prev = rawTokens[i - 1];
-        const prevVal = prev.t === "num" || (prev.t === "id" && !FUNCS[prev.v]) || (prev.t === "op" && prev.v === ")");
-        const curStart = cur.t === "num" || cur.t === "id" || (cur.t === "op" && cur.v === "(");
-        if (prevVal && curStart) tokens.push({ t: "op", v: "*" });
+    for (let k = 0; k < rawTokens.length; k++) {
+      const cur = rawTokens[k];
+      if (k > 0) {
+        const prev = rawTokens[k - 1];
+        const prevIsValue = prev.t === "num" || (prev.t === "id" && !FUNCS[prev.v]) || (prev.t === "op" && prev.v === ")");
+        const curStartsValue = cur.t === "num" || cur.t === "id" || (cur.t === "op" && cur.v === "(");
+        if (prevIsValue && curStartsValue) {
+          tokens.push({ t: "op", v: "*" });
+        }
       }
       tokens.push(cur);
     }
+    return tokens;
+  }
 
-    // Split multi-letter unknown identifiers like "ax" into a * x if not a function or pi
-    const expanded = [];
-    for (let i = 0; i < tokens.length; i++) {
-      const tok = tokens[i];
-      const next = tokens[i + 1];
-      if (tok.t === "id" && !FUNCS[tok.v] && tok.v !== "pi" && tok.v !== "π" && tok.v.length > 1) {
-        for (let k = 0; k < tok.v.length; k++) {
-          if (k > 0) expanded.push({ t: "op", v: "*" });
-          expanded.push({ t: "id", v: tok.v[k] });
-        }
-      } else if (tok.t === "id" && FUNCS[tok.v] && !(next && next.t === "op" && next.v === "(")) {
-        expanded.push(tok);
-      } else {
-        expanded.push(tok);
-      }
-    }
-
+  function compileExpr(raw) {
+    const tokens = tokenize(raw);
     let pos = 0;
-    const peek = () => expanded[pos];
-    const eat = () => expanded[pos++];
+    const peek = () => tokens[pos];
+    const eat = () => tokens[pos++];
 
     function parseExpr() {
       let left = parseTerm();
@@ -174,7 +194,7 @@
       }
       if (tok.t === "id") {
         eat();
-        if (tok.v === "pi" || tok.v === "π") return () => Math.PI;
+        if (tok.v === "pi") return () => Math.PI;
         if (tok.v === "e") return () => Math.E;
         if (FUNCS[tok.v]) {
           if (!peek() || peek().t !== "op" || peek().v !== "(") throw new Error("fn_paren");
@@ -191,12 +211,26 @@
     }
 
     const fn = parseExpr();
-    if (pos !== expanded.length) throw new Error("trailing_tokens");
-    return fn;
+    if (pos !== tokens.length) throw new Error("trailing_tokens");
+    // Probe once to ensure expression only uses known variables or numbers
+    return (ctx) => {
+      const y = fn(ctx);
+      return Number.isFinite(y) ? y : NaN;
+    };
+  }
+
+  function validateVariables(raw, allowedVars) {
+    const tokens = tokenize(raw);
+    for (const tok of tokens) {
+      if (tok.t === "id" && !KNOWN_NAMES.has(tok.v) && !allowedVars.has(tok.v)) {
+        throw new Error("unknown_var:" + tok.v);
+      }
+    }
   }
 
   function toLatex(expr) {
     return String(expr || "")
+      .replace(/[×·]/g, " \\cdot ")
       .replace(/\*/g, " \\cdot ")
       .replace(/\bsqrt\(([^)]+)\)/gi, "\\sqrt{$1}")
       .replace(/\bpi\b|π/gi, "\\pi ")
@@ -205,6 +239,7 @@
 
   function renderKatexSafe(el, tex) {
     el.textContent = "";
+    if (!tex) return;
     if (window.katex && typeof window.katex.render === "function") {
       try {
         window.katex.render(tex, el, { throwOnError: false, displayMode: false });
@@ -228,13 +263,11 @@
     const wrap = document.createElement("div");
     wrap.className = "jxg-calc";
 
-    // Optional fallback notice
     const noticeEl = document.createElement("div");
     noticeEl.className = "jxg-calc__notice small";
     noticeEl.hidden = true;
     wrap.appendChild(noticeEl);
 
-    // Equation bar
     const eqRow = document.createElement("div");
     eqRow.className = "jxg-calc__bar";
     const eqInput = document.createElement("input");
@@ -242,6 +275,7 @@
     eqInput.className = "input input--sm input--mono jxg-calc__input";
     eqInput.value = defaultExpr;
     eqInput.setAttribute("aria-label", labels.exprLabel || "Equation");
+    eqInput.placeholder = "y = ax^2 + bx + c";
     eqInput.spellcheck = false;
     eqInput.autocomplete = "off";
 
@@ -253,7 +287,6 @@
     eqRow.appendChild(resetBtn);
     wrap.appendChild(eqRow);
 
-    // KaTeX preview + error line
     const katexBar = document.createElement("div");
     katexBar.className = "jxg-calc__katex";
     wrap.appendChild(katexBar);
@@ -263,12 +296,10 @@
     errEl.hidden = true;
     wrap.appendChild(errEl);
 
-    // Parameter sliders
     const slidersWrap = document.createElement("div");
     slidersWrap.className = "jxg-calc__sliders";
     wrap.appendChild(slidersWrap);
 
-    // JSXGraph board mount
     const boardId = "jxg-board-" + Math.random().toString(36).slice(2, 9);
     const boardEl = document.createElement("div");
     boardEl.id = boardId;
@@ -284,6 +315,57 @@
     let paramState = {};
     let sliderDefs = defaultSliders.map((s) => Object.assign({}, s));
     let currentExprs = [defaultExpr];
+    let lastW = 0;
+    let lastH = 0;
+    let resizeTimer = null;
+
+    function fitSquareBox(preserveView) {
+      if (!board) return;
+      const w = boardEl.clientWidth;
+      const h = boardEl.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      let cx = 0;
+      let cy = 0;
+      let halfY = 10;
+      if (preserveView) {
+        const bb = board.getBoundingBox();
+        if (Array.isArray(bb) && bb.length === 4 && bb.every(Number.isFinite)) {
+          cx = (bb[0] + bb[2]) / 2;
+          cy = (bb[1] + bb[3]) / 2;
+          const spanY = (bb[1] - bb[3]) / 2;
+          if (spanY > 0) halfY = spanY;
+        }
+      }
+      const halfX = halfY * (w / h);
+      board.setBoundingBox([cx - halfX, cy + halfY, cx + halfX, cy - halfY], false);
+    }
+
+    function applyResize() {
+      if (!board) return;
+      boardEl.style.width = "100%";
+      boardEl.style.height = "";
+      const w = boardEl.clientWidth;
+      const h = boardEl.clientHeight;
+      if (w <= 0 || h <= 0) return;
+      if (w === lastW && h === lastH) return;
+      lastW = w;
+      lastH = h;
+      if (board.resizeContainer) {
+        board.resizeContainer(w, h, false, false);
+        if (board.renderer && board.renderer.resize) {
+          board.renderer.resize(w, h);
+        }
+        const svg = boardEl.querySelector("svg");
+        if (svg) {
+          svg.setAttribute("width", String(w));
+          svg.setAttribute("height", String(h));
+        }
+        boardEl.style.width = "100%";
+        boardEl.style.height = "";
+      }
+      fitSquareBox(true);
+      board.update();
+    }
 
     function buildSliders(defs) {
       sliderDefs = defs.map((s) => Object.assign({}, s));
@@ -332,34 +414,62 @@
 
     function redraw() {
       errEl.hidden = true;
-      renderKatexSafe(katexBar, toLatex(currentExprs[0] || ""));
+      const nonEmpty = currentExprs.map((s) => String(s || "").trim()).filter(Boolean);
+      renderKatexSafe(katexBar, nonEmpty.length ? toLatex(nonEmpty[0]) : "");
+      if (!nonEmpty.length) {
+        clearCurves();
+        return;
+      }
       compiledFns = [];
+      const allowedVars = new Set(["x"].concat(Object.keys(paramState)));
       try {
-        currentExprs.forEach((ex) => compiledFns.push(compileExpr(ex)));
-      } catch (_) {
-        errEl.textContent = labels.invalidExpr || "Некорректное выражение. Пример: y = a*x^2 + b*x + c";
+        nonEmpty.forEach((ex) => {
+          validateVariables(ex, allowedVars);
+          compiledFns.push(compileExpr(ex));
+        });
+      } catch (err) {
+        if (window.console && console.error) console.error("[JSXGraph calc] parse error:", err);
+        errEl.textContent = labels.invalidExpr || "Can't read this expression";
         errEl.hidden = false;
         return;
       }
       if (!board) return;
       clearCurves();
       const colors = ["#1F4FE0", "#1E8E5A", "#C93A3A", "#7C3AED"];
-      compiledFns.forEach((fn, idx) => {
-        const curve = board.create(
-          "functiongraph",
-          [(x) => fn(Object.assign({ x }, paramState))],
-          { strokeColor: colors[idx % colors.length], strokeWidth: 2.5 }
-        );
-        plottedCurves.push(curve);
-        if (idx === 0) {
-          gliderPoint = board.create("glider", [0, fn(Object.assign({ x: 0 }, paramState)), curve], {
-            name: "P",
-            size: 4,
-            strokeColor: "#153893",
-            fillColor: "#FFFFFF",
-          });
-        }
-      });
+      try {
+        compiledFns.forEach((fn, idx) => {
+          const curve = board.create(
+            "curve",
+            [
+              (t) => t,
+              (t) => fn(Object.assign({ x: t }, paramState)),
+              () => board.getBoundingBox()[0],
+              () => board.getBoundingBox()[2],
+            ],
+            { strokeColor: colors[idx % colors.length], strokeWidth: 2.5 }
+          );
+          plottedCurves.push(curve);
+          if (idx === 0) {
+            for (const px of [0, 1, 2, -1, 0.5]) {
+              const py = fn(Object.assign({ x: px }, paramState));
+              if (Number.isFinite(py)) {
+                gliderPoint = board.create("glider", [px, py, curve], {
+                  name: "P",
+                  size: 4,
+                  strokeColor: "#153893",
+                  fillColor: "#FFFFFF",
+                });
+                break;
+              }
+            }
+          }
+        });
+        board.update();
+      } catch (err) {
+        if (window.console && console.error) console.error("[JSXGraph calc] plot error:", err);
+        errEl.textContent = labels.invalidExpr || "Can't read this expression";
+        errEl.hidden = false;
+      }
     }
 
     buildSliders(sliderDefs);
@@ -383,9 +493,8 @@
       },
       plotFunctions(exprs) {
         const list = Array.isArray(exprs) ? exprs.filter(Boolean) : [exprs];
-        if (!list.length) return;
         currentExprs = list.map(String);
-        eqInput.value = currentExprs[0];
+        eqInput.value = currentExprs[0] || "";
         redraw();
       },
       addSliders(defs) {
@@ -393,26 +502,43 @@
         redraw();
       },
       reset() {
-        currentExprs = [defaultExpr];
-        eqInput.value = defaultExpr;
+        currentExprs = [];
+        eqInput.value = "";
+        errEl.hidden = true;
         buildSliders(defaultSliders);
-        if (board && board.setBoundingBox) board.setBoundingBox([-6, 6, 6, -6]);
-        redraw();
+        clearCurves();
+        renderKatexSafe(katexBar, "");
+        fitSquareBox();
       },
       resize() {
-        if (board && board.resizeContainer) {
-          const w = boardEl.clientWidth || 320;
-          const h = boardEl.clientHeight || 280;
-          board.resizeContainer(w, h);
-        }
+        applyResize();
       },
     };
 
     resetBtn.addEventListener("click", () => api.reset());
 
-    return loadJSXGraph(options.jsxgraphCss, options.jsxgraphJs).then((JXG) => {
+    function waitForVisibleSize() {
+      return new Promise((resolve) => {
+        const check = () => {
+          if (boardEl.clientWidth > 0 && boardEl.clientHeight > 0) {
+            resolve();
+          } else {
+            window.requestAnimationFrame(check);
+          }
+        };
+        window.requestAnimationFrame(check);
+      });
+    }
+
+    return Promise.all([loadJSXGraph(options.jsxgraphCss, options.jsxgraphJs), waitForVisibleSize()]).then(([JXG]) => {
+      const w = boardEl.clientWidth || 320;
+      const h = boardEl.clientHeight || 300;
+      lastW = w;
+      lastH = h;
+      const halfY = 10;
+      const halfX = halfY * (w / h);
       board = JXG.JSXGraph.initBoard(boardId, {
-        boundingbox: [-6, 6, 6, -6],
+        boundingbox: [-halfX, halfY, halfX, -halfY],
         axis: true,
         grid: true,
         showCopyright: false,
@@ -420,6 +546,15 @@
         pan: { enabled: true, needShift: false },
         zoom: { wheel: true, pinch: true },
       });
+      boardEl.style.width = "100%";
+      boardEl.style.height = "";
+      if (typeof window.ResizeObserver === "function") {
+        const ro = new window.ResizeObserver(() => {
+          if (resizeTimer) window.clearTimeout(resizeTimer);
+          resizeTimer = window.setTimeout(applyResize, 50);
+        });
+        ro.observe(wrap);
+      }
       redraw();
       return api;
     });

@@ -7,7 +7,7 @@ from werkzeug.serving import make_server
 from config import Config
 from monday import create_app
 from monday.extensions import db
-from monday.models import ContentNode, Question, StudentProfile, User, Work, WorkVersion
+from monday.models import Attempt, ContentNode, Question, StudentProfile, User, Work, WorkVersion
 
 
 def _make_app(tmp_path, *, desmos_key: str = ""):
@@ -155,19 +155,262 @@ def test_playwright_jsxgraph_calculator_and_mobile_layout(tmp_path):
             page.locator(".jxg-calc__board svg").wait_for(state="visible", timeout=5000)
             assert page.locator(".jxg-calc__slider").count() == 3
 
-            # Invalid expression shows friendly error without throwing
-            page.fill(".jxg-calc__input", "y = 2x + ((")
-            page.locator(".jxg-calc__err").wait_for(state="visible", timeout=2000)
+            get_curve_d = (
+                "() => {"
+                "  const p = Array.from(document.querySelectorAll('.jxg-calc__board svg path'))"
+                "    .find(el => getComputedStyle(el).stroke === 'rgb(31, 79, 224)' && (el.getAttribute('d') || '').length > 20);"
+                "  return p ? p.getAttribute('d') : '';"
+                "}"
+            )
 
-            # Reset restores default expression and hides error
+            # Acceptance expressions all plot a curve path without error
+            for expr in (
+                "ax^2",
+                "ax^2+bx+c",
+                "2x+1",
+                "x^2-4x+3",
+                "sin(x)",
+                "3sin(2x)",
+                "sqrt(x)",
+                "(x+1)(x-1)",
+                "1/x",
+            ):
+                page.fill(".jxg-calc__input", expr)
+                assert page.locator(".jxg-calc__err").is_hidden(), f"Unexpected error on {expr}"
+                assert page.evaluate(get_curve_d), f"No curve drawn for {expr}"
+
+            # Moving slider `a` updates the curve live
+            page.fill(".jxg-calc__input", "ax^2")
+            d_before = page.evaluate(get_curve_d)
+            page.locator(".jxg-calc__slider input[type='range']").first.fill("3")
+            page.locator(".jxg-calc__slider input[type='range']").first.dispatch_event("input")
+            d_after = page.evaluate(get_curve_d)
+            assert d_before and d_after and d_before != d_after
+
+            # Invalid expressions show inline message and never throw
+            for bad in ("x+", "((", "abc??"):
+                page.fill(".jxg-calc__input", bad)
+                page.locator(".jxg-calc__err").wait_for(state="visible", timeout=2000)
+
+            # Reset restores default slider values and clears the plot
             page.click(".jxg-calc__bar button")
             assert page.locator(".jxg-calc__err").is_hidden()
+            assert page.input_value(".jxg-calc__input") == ""
+            assert page.evaluate(get_curve_d) == ""
+
+            # Resize panel edge from 460px to 620px via resize handle -> board SVG fills container width, origin centered, 1:1 scale
+            handle = page.locator("[data-calc-resize]")
+            handle.focus()
+            for _ in range(4):
+                handle.press("ArrowRight")
+            page.wait_for_timeout(250)
+            dims = page.evaluate("""() => {
+                const b = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                const sEl = document.querySelector('.jxg-calc__board svg');
+                const s = sEl.getBoundingClientRect();
+                const brd = Object.values(JXG.boards)[0];
+                const bb = brd.getBoundingBox();
+                const ux = (bb[2] - bb[0]) / b.width;
+                const uy = (bb[1] - bb[3]) / b.height;
+                return {
+                    bw: Math.round(b.width),
+                    sw: Math.round(s.width),
+                    sAttrW: sEl.getAttribute("width"),
+                    canvasW: brd.canvasWidth,
+                    cx: Math.abs(bb[0] + bb[2]),
+                    cy: Math.abs(bb[1] + bb[3]),
+                    aspectDiff: Math.abs(ux - uy),
+                };
+            }""")
+            assert dims["bw"] >= 560 and abs(dims["bw"] - dims["sw"]) <= 4, dims
+            assert dims["cx"] < 1e-6 and dims["cy"] < 1e-6 and dims["aspectDiff"] < 1e-3, dims
+
+            # Closing and reopening the panel keeps the board sized and centered
+            page.click("[data-calc-close]")
+            page.click("[data-calc-open]")
+            page.wait_for_timeout(250)
+            dims_reopen = page.evaluate("""() => {
+                const b = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                const s = document.querySelector('.jxg-calc__board svg').getBoundingClientRect();
+                return { bw: Math.round(b.width), sw: Math.round(s.width) };
+            }""")
+            assert dims_reopen["bw"] >= 560 and abs(dims_reopen["bw"] - dims_reopen["sw"]) <= 4, dims_reopen
 
             # Mobile 390x844 check: zero horizontal overflow
             page.set_viewport_size({"width": 390, "height": 844})
-            page.wait_for_timeout(100)
+            page.wait_for_timeout(150)
             ov = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
             assert ov["sw"] <= ov["iw"] + 1, ov
+            assert errs == []
+            browser.close()
+    finally:
+        server.shutdown()
+
+
+def test_playwright_bank_sheet_calculator_layout_and_plotting(tmp_path):
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+
+    app = _make_app(tmp_path, desmos_key="")
+    with app.app_context():
+        stu = User(email="sheet_stu@monday.kg", name="Sheet Student", role="student", is_approved=True)
+        stu.set_password("Pass12345!")
+        db.session.add(stu)
+        db.session.flush()
+        db.session.add(StudentProfile(user_id=stu.id, exam="SAT", onboarded=True))
+        topic = ContentNode(code="sheet_t", name="Math", level="topic", exams=["SAT"])
+        db.session.add(topic)
+        db.session.flush()
+        sub = ContentNode(code="sheet_s", name="Quadratics", level="subtopic", parent_id=topic.id, exams=["SAT"])
+        db.session.add(sub)
+        db.session.flush()
+        node = ContentNode(code="sheet_alg", name="Algebra", level="node", parent_id=sub.id, exams=["SAT"])
+        db.session.add(node)
+        db.session.flush()
+        qids = []
+        for idx in range(2):
+            q = Question(
+                skill_id=node.id,
+                exams=["SAT"],
+                difficulty=1,
+                text=f"Question {idx + 1}: Solve $y = ax^2 + bx + c$ for a real value of $x$ in the coordinate plane.",
+                options=[f"Option A for Q{idx + 1}", f"Option B for Q{idx + 1}", f"Option C for Q{idx + 1}", f"Option D for Q{idx + 1}"],
+                correct="1",
+                status="published",
+            )
+            db.session.add(q)
+            db.session.flush()
+            qids.append(q.id)
+        att = Attempt(user=stu, mode="bank", plan=qids, position=0, total=len(qids), draft={"exam": "SAT"})
+        db.session.add(att)
+        db.session.commit()
+        att_id = att.id
+
+    app.config["SERVER_NAME"] = None
+    server = make_server("127.0.0.1", 0, app)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)) if "ViewTransition" not in str(e) else None)
+            page.goto(f"{base}/login", wait_until="networkidle")
+            page.fill('input[name="email"]', "sheet_stu@monday.kg")
+            page.fill('input[name="password"]', "Pass12345!")
+            page.click('button[type="submit"]')
+            page.wait_for_load_state("networkidle")
+
+            page.goto(f"{base}/bank/s/{att_id}/sheet", wait_until="networkidle")
+            assert "/bank/s/" in page.url and "/sheet" in page.url
+
+            # Calculator closed -> 2 columns on 1440px
+            cols_closed = page.evaluate("() => getComputedStyle(document.querySelector('.bb-grid')).gridTemplateColumns.trim().split(/\\s+/).length")
+            assert cols_closed == 2, cols_closed
+
+            # Open calculator -> 1 column in question grid, options (A)-(D) not clipped, default -10..10 view
+            page.click("[data-calc-open]")
+            page.locator(".jxg-calc__board svg").wait_for(state="visible", timeout=5000)
+            page.wait_for_timeout(150)
+
+            layout_open = page.evaluate("""() => {
+                const cols = getComputedStyle(document.querySelector('.bb-grid')).gridTemplateColumns.trim().split(/\\s+/).length;
+                const q = document.querySelector('.ort-q');
+                const qr = q.getBoundingClientRect();
+                const opts = Array.from(q.querySelectorAll('.ort-q__options li'));
+                const clipped = opts.some(li => li.getBoundingClientRect().right > qr.right + 2);
+                const brd = Object.values(JXG.boards)[0];
+                const bb = brd.getBoundingBox();
+                const b = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                const s = document.querySelector('.jxg-calc__board svg').getBoundingClientRect();
+                return { cols, clipped, optCount: opts.length, bb, bw: Math.round(b.width), sw: Math.round(s.width) };
+            }""")
+            assert layout_open["cols"] == 1, layout_open
+            assert not layout_open["clipped"] and layout_open["optCount"] == 4, layout_open
+            assert abs(layout_open["bb"][1] - 10) < 1e-6 and abs(layout_open["bb"][3] + 10) < 1e-6, layout_open
+            assert layout_open["bw"] >= 400 and abs(layout_open["bw"] - layout_open["sw"]) <= 4, layout_open
+
+            # Resize panel from min (320px) to max (60vw = 864px) -> board fills panel & stays centered
+            handle = page.locator("[data-calc-resize]")
+            handle.focus()
+            for _ in range(4):
+                handle.press("ArrowLeft")
+            page.wait_for_timeout(200)
+            min_dims = page.evaluate("""() => {
+                const p = document.querySelector('[data-calc-pane]').getBoundingClientRect();
+                const b = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                const s = document.querySelector('.jxg-calc__board svg').getBoundingClientRect();
+                return { pw: Math.round(p.width), bw: Math.round(b.width), sw: Math.round(s.width) };
+            }""")
+            assert min_dims["pw"] == 320 and abs(min_dims["bw"] - min_dims["sw"]) <= 4, min_dims
+
+            for _ in range(15):
+                handle.press("ArrowRight")
+            page.wait_for_timeout(250)
+            max_dims = page.evaluate("""() => {
+                const p = document.querySelector('[data-calc-pane]').getBoundingClientRect();
+                const b = document.querySelector('.jxg-calc__board').getBoundingClientRect();
+                const s = document.querySelector('.jxg-calc__board svg').getBoundingClientRect();
+                const brd = Object.values(JXG.boards)[0];
+                const bb = brd.getBoundingBox();
+                return { pw: Math.round(p.width), bw: Math.round(b.width), sw: Math.round(s.width), cx: Math.abs(bb[0] + bb[2]), cy: Math.abs(bb[1] + bb[3]) };
+            }""")
+            assert max_dims["pw"] == 864 and max_dims["bw"] >= 800 and abs(max_dims["bw"] - max_dims["sw"]) <= 4, max_dims
+            assert max_dims["cx"] < 1e-6 and max_dims["cy"] < 1e-6, max_dims
+
+            # Reset width to 460px for plotting & submission checks
+            for _ in range(10):
+                handle.press("ArrowLeft")
+            page.wait_for_timeout(150)
+
+            get_curve_d = (
+                "() => {"
+                "  const p = Array.from(document.querySelectorAll('.jxg-calc__board svg path'))"
+                "    .find(el => getComputedStyle(el).stroke === 'rgb(31, 79, 224)' && (el.getAttribute('d') || '').length > 20);"
+                "  return p ? p.getAttribute('d') : '';"
+                "}"
+            )
+            page.fill(".jxg-calc__input", "y = a*x^2 + b*x + c")
+            assert page.locator(".jxg-calc__err").is_hidden()
+            d_parab = page.evaluate(get_curve_d)
+            assert d_parab, "y = a*x^2 + b*x + c did not draw"
+            assert page.evaluate("() => Object.values(JXG.boards)[0].objectsList.find(o => o.elType === 'curve' && o.visProp.strokecolor === '#1F4FE0').Y(0)") == 0
+
+            page.locator(".jxg-calc__slider input[type='range']").first.fill("2")
+            page.locator(".jxg-calc__slider input[type='range']").first.dispatch_event("input")
+            assert page.evaluate(get_curve_d) != d_parab
+
+            for expr in ("2x+1", "sin(x)", "sqrt(x)", "1/x", "(x+1)(x-1)"):
+                page.fill(".jxg-calc__input", expr)
+                assert page.locator(".jxg-calc__err").is_hidden(), expr
+                assert page.evaluate(get_curve_d), expr
+
+            # Answer submission works with calculator open
+            page.locator('.ort-q input[type="radio"]').first.check()
+            page.click("[data-check-page]")
+            page.locator(".ort-q.is-bad, .ort-q.is-ok").first.wait_for(state="visible", timeout=3000)
+
+            # Close calculator -> grid returns to 2 columns
+            page.click("[data-calc-close]")
+            page.wait_for_timeout(100)
+            cols_reclosed = page.evaluate("() => getComputedStyle(document.querySelector('.bb-grid')).gridTemplateColumns.trim().split(/\\s+/).length")
+            assert cols_reclosed == 2, cols_reclosed
+
+            # Phone 390px -> calculator opens as bottom overlay, zero horizontal overflow
+            page.set_viewport_size({"width": 390, "height": 844})
+            page.click("[data-calc-open]")
+            page.wait_for_timeout(200)
+            mob = page.evaluate("""() => {
+                const p = document.querySelector('[data-calc-pane]').getBoundingClientRect();
+                return { top: Math.round(p.top), width: Math.round(p.width), sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+            }""")
+            assert mob["top"] > 100 and mob["width"] >= 385 and mob["sw"] <= mob["iw"] + 1, mob
+
             assert errs == []
             browser.close()
     finally:

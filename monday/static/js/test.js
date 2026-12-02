@@ -108,7 +108,7 @@
     const box = $("[data-desmos]", pane);
     let calc = null, loading = false;
     const minW = 320;
-    const maxW = () => Math.max(minW, Math.round(window.innerWidth * 0.7));
+    const maxW = () => Math.max(minW, Math.round(window.innerWidth * 0.6));
     const setWidth = (w) => {
       w = Math.max(minW, Math.min(maxW(), Math.round(w)));
       root.style.setProperty("--calc-w", `${w}px`);
