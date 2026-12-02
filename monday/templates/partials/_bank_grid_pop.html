@@ -1,0 +1,18 @@
+<div class="q-grid-pop" data-grid-pop hidden>
+  <div class="q-grid-tabs" role="tablist">
+    <button type="button" role="tab" class="is-active" aria-selected="true" data-grid-tab="answers">{{ _("Вопросы") }}</button>
+    <button type="button" role="tab" aria-selected="false" data-grid-tab="levels">{{ _("Сложность") }}</button>
+  </div>
+  <div data-grid-panel="answers">
+    <div class="q-grid">
+      {% for g in grid %}<a href="{{ g.href }}" class="{{ g.state }}{{ ' is-marked' if g.marked }}{{ ' is-current' if g.current }}">{{ g.n }}</a>{% endfor %}
+    </div>
+    <div class="q-grid__legend small muted"><span><i class="lg is-ok"></i>{{ _("верно") }}</span><span><i class="lg is-bad"></i>{{ _("неверно") }}</span><span><i class="lg"></i>{{ _("не решён") }}</span><span><i class="lg is-marked"></i>{{ _("на проверку") }}</span></div>
+  </div>
+  <div data-grid-panel="levels" hidden>
+    <div class="q-grid q-grid--levels">
+      {% for g in grid %}<a href="{{ g.href }}" class="lvl-{{ g.d }}{{ ' is-current' if g.current }}" title="{{ DIFFICULTIES[g.d] }}">{{ g.n }}</a>{% endfor %}
+    </div>
+    <div class="q-grid__legend small muted">{% for d, name in DIFFICULTIES.items() %}<span><i class="lg lvl-{{ d }}"></i>{{ name }} · {{ grid|selectattr('d', 'equalto', d)|list|length }}</span>{% endfor %}</div>
+  </div>
+</div>

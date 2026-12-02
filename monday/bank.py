@@ -286,6 +286,32 @@ def _letters(exam):
     return LATIN if exam in ("SAT", "CSCA", UNIVERSITY_EXAM) else None
 
 
+def _bank_grid(att, plan, states, diff, *, current_i=None, current_p=None, page_of=None):
+    """Build question status + difficulty cells for both single-question and booklet views."""
+    grid = []
+    for k, qid in enumerate(plan):
+        st = states.get(qid)
+        state = ""
+        if st and st.attempts:
+            state = "is-ok" if st.last_correct else "is-bad"
+        if page_of is not None:
+            pk = page_of.get(k, 0)
+            href = url_for("bank.sheet", attempt_id=att.id, p=pk, q=k)
+            is_current = pk == current_p
+        else:
+            href = url_for("bank.play", attempt_id=att.id, i=k)
+            is_current = k == current_i
+        grid.append({
+            "n": k + 1,
+            "state": state,
+            "marked": bool(st and st.marked),
+            "d": diff.get(qid) or 2,
+            "href": href,
+            "current": is_current,
+        })
+    return grid
+
+
 @bp.route("/s/<int:attempt_id>")
 @question_bank_access_required(tier="free_quota")
 @student_required
@@ -312,13 +338,7 @@ def play(attempt_id):
     last = _last_answers(current_user.id)
     checked_ids = {a.question_id for a in att.answers}
     diff = dict(db.session.query(Question.id, Question.difficulty).filter(Question.id.in_(plan)).all())
-    grid = []
-    for k, qid in enumerate(plan):
-        st = states.get(qid)
-        state = ""
-        if st and st.attempts:
-            state = "is-ok" if st.last_correct else "is-bad"
-        grid.append({"n": k + 1, "state": state, "marked": bool(st and st.marked), "d": diff.get(qid) or 2})
+    grid = _bank_grid(att, plan, states, diff, current_i=i)
     fmt = TEST_FORMATS.get(FORMAT_FOR_EXAM.get(exam, ""), TEST_FORMATS["plain"])
     state = states.get(question.id)
     return render_template("student/bank_play.html", att=att, i=i, n=len(plan), question=question,
@@ -442,8 +462,11 @@ def sheet(attempt_id):
     for pg in pages:
         idx = [i for row in pg["rows"] for i, _it in row]
         ranges.append(f"{idx[0] + 1}" if len(idx) == 1 else f"{idx[0] + 1}–{idx[-1] + 1}")
+    diff = dict(db.session.query(Question.id, Question.difficulty).filter(Question.id.in_(plan)).all())
+    page_of = {k: pk for pk, pg in enumerate(pages) for row in pg["rows"] for k, _it in row}
+    grid = _bank_grid(att, plan, st, diff, current_p=p, page_of=page_of)
     return render_template("student/bank_sheet.html", att=att, exam=exam, pages=pages, p=p, page_state=page_state, ranges=ranges,
-                           page=pages[p] if pages else {"rows": [], "compare": False}, done=done, n=len(plan),
+                           page=pages[p] if pages else {"rows": [], "compare": False}, done=done, grid=grid, n=len(plan),
                            letters=_letters(exam), calculator=fmt["calculator"] or exam is None, sheets=sheets_for(current_user, exam), sheet_place="bank",
                            checked=len({a.question_id for a in att.answers}),
                            has_number=any(it.get("answer_type") == "number" for row in (pages[p]["rows"] if pages else [])

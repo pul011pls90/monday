@@ -85,28 +85,22 @@
         </div>
         {% endfor %}{% endfor %}
       </div>
-      <div class="bb-progress">
-        <p class="small">{{ _("Проверено:") }} <b class="num" data-checked>{{ checked }}</b> {{ _("из") }} {{ n }}</p>
-        <div class="bar"><span data-checked-bar style="width: {{ (100 * checked / n)|round(1) if n else 0 }}%"></span></div>
-      </div>
       <button type="button" class="btn btn--primary bb-check" data-check-page>{{ ui.icon('check', 18) }}{{ _("Проверить") }}</button>
       <p class="small muted bb-note" data-note hidden></p>
     </aside>
-      {# page switcher: back / "page k of n" (opens a map of all pages with their questions) / next; ← → keys work too #}
-      <nav class="bb-nav" aria-label="{{ _('Страницы') }}">
-        {% if p > 0 %}<a class="btn btn--secondary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p - 1) }}" data-prev>{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></a>
-        {% else %}<span class="btn btn--secondary" aria-disabled="true" style="opacity:.45">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></span>{% endif %}
-        <details class="bb-jump" data-jump>
-          <summary class="btn btn--ghost">{{ _("Страница %(k)s из %(n)s", k=p + 1, n=pages|length) }} <span class="muted">· {{ _("вопросы") }} {{ ranges[p] }}</span> ▾</summary>
-          <div class="bb-jump__pop">
-            <div class="bb-jump__grid">
-              {% for st in page_state %}<a href="{{ url_for('bank.sheet', attempt_id=att.id, p=loop.index0) }}" class="{{ st }}{{ ' is-current' if loop.index0 == p }}"><b>{{ loop.index }}</b><small>{{ ranges[loop.index0] }}</small></a>{% endfor %}
-            </div>
-            <div class="q-grid__legend small muted"><span><i class="lg is-ok"></i>{{ _("всё верно") }}</span><span><i class="lg bb-lg-part"></i>{{ _("начата") }}</span><span><i class="lg"></i>{{ _("не начата") }}</span></div>
+      {# page switcher + segmented scale + thick progress bar #}
+      <nav class="q-card bank-nav bb-nav" aria-label="{{ _('Страницы') }}">
+        <div class="bank-nav__row">
+          {% if p > 0 %}<a class="btn btn--secondary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p - 1) }}" data-prev>{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></a>
+          {% else %}<span class="btn btn--secondary" aria-disabled="true" style="opacity:.45">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></span>{% endif %}
+          <div class="bank-nav__mid">
+            <button type="button" class="btn btn--ghost test-foot__counter" data-grid-toggle aria-expanded="false">{{ _("Страница %(k)s из %(n)s", k=p + 1, n=pages|length) }} <span class="muted">· {{ _("вопросы") }} {{ ranges[p] }}</span> ▾</button>
+            {% include "partials/_bank_grid_pop.html" %}
           </div>
-        </details>
-        {% if p + 1 < pages|length %}<a class="btn btn--primary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p + 1) }}" data-next><span class="btn-label">{{ _("Вперёд") }}</span>{{ ui.icon('arrow-right', 18) }}</a>
-        {% else %}<a class="btn btn--primary" href="{{ url_for('bank.index', exam=exam) }}">{{ _("Завершить") }}</a>{% endif %}
+          {% if p + 1 < pages|length %}<a class="btn btn--primary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p + 1) }}" data-next><span class="btn-label">{{ _("Вперёд") }}</span>{{ ui.icon('arrow-right', 18) }}</a>
+          {% else %}<a class="btn btn--primary" href="{{ url_for('bank.index', exam=exam) }}">{{ _("Завершить") }}</a>{% endif %}
+        </div>
+        {% include "partials/_bank_nav_scale.html" %}
       </nav>
   </form>
 </main>

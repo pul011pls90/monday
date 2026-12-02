@@ -40,7 +40,11 @@
     math(ex);
   };
   const mark = (i, ok) => {
-    [card(i), row(i)].forEach((el) => { el.classList.toggle("is-ok", ok); el.classList.toggle("is-bad", !ok); });
+    [card(i), row(i), form.querySelector(`[data-seg="${i}"]`)].forEach((el) => {
+      if (!el) return;
+      el.classList.toggle("is-ok", ok);
+      el.classList.toggle("is-bad", !ok);
+    });
     const fb = $("[data-fb]", card(i));
     fb.hidden = false;
     let b = $("b", fb);
@@ -77,16 +81,38 @@
     const link = e.key === "ArrowRight" ? $("[data-next]") : e.key === "ArrowLeft" ? $("[data-prev]") : null;
     if (link) location.href = link.href;
   });
-  const jumpEl = $("[data-jump]");
-  if (jumpEl) jumpEl.addEventListener("toggle", () => {
-    const cur = jumpEl.open && $(".is-current", jumpEl);
-    const pop = $(".bb-jump__pop", jumpEl);
-    if (cur && pop) pop.scrollTop = cur.offsetTop - pop.clientHeight / 2 + cur.offsetHeight / 2;
-  });
-  document.addEventListener("click", (e) => {
-    const jump = $("[data-jump]");
-    if (jump && jump.open && !jump.contains(e.target)) jump.open = false;
-  });
+  const gridBtn = $("[data-grid-toggle]", form), gridPop = $("[data-grid-pop]", form);
+  if (gridBtn && gridPop) {
+    gridBtn.addEventListener("click", () => {
+      gridPop.hidden = !gridPop.hidden;
+      gridBtn.setAttribute("aria-expanded", String(!gridPop.hidden));
+      if (!gridPop.hidden) { const cur = $(".is-current", gridPop); if (cur) cur.scrollIntoView({ block: "nearest" }); }
+    });
+    document.addEventListener("click", (e) => {
+      if (!gridPop.hidden && !e.target.closest("[data-grid-pop], [data-grid-toggle]")) {
+        gridPop.hidden = true;
+        gridBtn.setAttribute("aria-expanded", "false");
+      }
+    });
+    $$("[data-grid-tab]", gridPop).forEach((tab) => tab.addEventListener("click", () => {
+      $$("[data-grid-tab]", gridPop).forEach((t) => { const on = t === tab; t.classList.toggle("is-active", on); t.setAttribute("aria-selected", String(on)); });
+      $$("[data-grid-panel]", gridPop).forEach((p) => { p.hidden = p.dataset.gridPanel !== tab.dataset.gridTab; });
+      const cur = $(`[data-grid-panel="${tab.dataset.gridTab}"] .is-current`, gridPop);
+      if (cur) cur.scrollIntoView({ block: "nearest" });
+    }));
+  }
+  const scaleToggle = $("[data-scale-toggle]", form), scale = $("[data-scale]", form);
+  if (scaleToggle && scale) {
+    scaleToggle.addEventListener("click", () => {
+      const levels = scale.dataset.scaleMode !== "levels";
+      scale.dataset.scaleMode = levels ? "levels" : "status";
+      scaleToggle.setAttribute("aria-pressed", String(levels));
+      const sLbl = $("[data-scale-mode-label='status']", scaleToggle);
+      const lLbl = $("[data-scale-mode-label='levels']", scaleToggle);
+      if (sLbl) sLbl.classList.toggle("is-on", !levels);
+      if (lLbl) lLbl.classList.toggle("is-on", levels);
+    });
+  }
 
   form.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-reveal-btn]");

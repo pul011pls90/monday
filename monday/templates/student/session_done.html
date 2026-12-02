@@ -5,17 +5,13 @@
 {% set n = answers|length %}
 {% macro pts(v) %}{{ (v|round(1)|string).replace('.0', '').replace('.', ',') }}{% endmacro %}
 {% set shown = pts(score) %}
-<section class="hero hero--home hero--result" data-hero>
-  <canvas class="hero__canvas" data-hero-dots aria-hidden="true"></canvas>
-  <div class="result-hero">
-    {{ ui.dot_ring(shown ~ '/' ~ n, (score / n) if n else 0, _("верно")) }}
-    <div class="stack-sm">
-      <h1 class="sd-title">{{ mode.name if mode else _("Сессия") }} · {{ _("сессия завершена") }}</h1>
-      {% if att.time_used %}<div class="sd-time">{{ ui.icon('clock', 18) }}<span>{{ _("Время:") }} <b>{{ att.time_used|duration }}</b>{% if cfg.minutes %} {{ _("из") }} {{ cfg.minutes }} {{ _("мин") }}{% endif %}</span></div>{% endif %}
-      {% if hinted %}<div class="sd-hint">{{ ui.icon('bulb', 15) }}{{ _("с подсказкой: %(n)s · по ½ балла", n=hinted) }}</div>{% endif %}
-    </div>
-  </div>
-</section>
+{% set result_percent = ((100 * score / n)|round|int) if n else 0 %}
+{% set result_sub = shown ~ ' / ' ~ n ~ ' ' ~ _("верно") %}
+{% set result_overline = mode.name if mode else _("Сессия") %}
+{% set result_title = (mode.name if mode else _("Сессия")) ~ ' · ' ~ _("сессия завершена") %}
+{% set result_time = (_("Время:") ~ ' ' ~ (att.time_used|duration) ~ ((' ' ~ _("из") ~ ' ' ~ cfg.minutes ~ ' ' ~ _("мин")) if cfg.minutes else '')) if att.time_used else '' %}
+{% set result_hint = _("с подсказкой: %(n)s · по ½ балла", n=hinted) if hinted else '' %}
+{% include "partials/_result_header.html" %}
 
 {% if n %}
 <section class="sd-levels" aria-label="{{ _('По сложности') }}">
@@ -36,25 +32,6 @@
   {% endif %}
 </section>
 {% endif %}
-
-{# what to do next: one row of action tiles; repeating the mistakes is the filled one when there are any #}
-<section class="sd-next-actions" aria-labelledby="sd-next-h">
-  <div class="sd-next-actions__head"><h2 id="sd-next-h" class="eyebrow">{{ _("Что дальше") }}</h2>
-    {% if SHOW_JOURNAL %}<a href="{{ url_for('student.journal') }}">{{ ui.icon('journal', 16) }}{{ _("Журнал ошибок") }}</a>{% endif %}</div>
-  <div class="sd-actions">
-    {% if wrong %}
-    <form method="post" action="{{ url_for('student.session_retry', attempt_id=att.id) }}">{{ ui.csrf() }}
-      <button class="sd-act is-main" type="submit">{{ ui.icon('retry', 22) }}<b>{{ _("Повторить ошибки") }} <span class="num">· {{ wrong|length }}</span></b><span>{{ _("Те же вопросы ещё раз, пока свежо") }}</span></button></form>
-    {% endif %}
-    {% if next_skill %}
-    <form method="post" action="{{ url_for('student.start_session', mode='franklin') }}">{{ ui.csrf() }}<input type="hidden" name="skill_id" value="{{ next_skill.id }}">
-      <button class="sd-act" type="submit">{{ ui.icon('skills', 22) }}<b>{{ next_skill.name }}</b><span>{{ _("Больше всего ошибок здесь · 5 мин") }}</span></button></form>
-    {% endif %}
-    <form method="post" action="{{ url_for('student.session_again', attempt_id=att.id) }}">{{ ui.csrf() }}
-      <button class="sd-act" type="submit">{{ ui.icon('play', 22) }}<b>{{ _("Ещё раз с теми же настройками") if mode_key == 'custom' else _("Ещё одна сессия") }}</b><span>{{ _("Новые вопросы") }}</span></button></form>
-    <a class="sd-act" href="{{ url_for('student.sessions') }}#custom">{{ ui.icon('settings', 22) }}<b>{{ _("Своя сессия") }}</b><span>{{ _("Выбери темы, время и сложность") }}</span></a>
-  </div>
-</section>
 
 {% if rows %}{% include "student/_review_steps.html" %}{% endif %}
 {% endblock %}

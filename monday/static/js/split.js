@@ -8,7 +8,10 @@
     const side = main && main.nextElementSibling;
     if (!side) return;
     const key = `monday.split.${layout.dataset.split}`;
-    const minSide = layout.dataset.split === "test" ? 340 : 240;  // the test's sheet keeps its two columns of bubbles
+    const isBank = layout.dataset.split === "bank";
+    const minSide = layout.dataset.split === "test" ? 340 : (isBank ? 300 : 240);  // the test's sheet keeps its two columns of bubbles
+    const maxSide = isBank ? 480 : Infinity;
+    const defaultSide = isBank ? 340 : 0;
     const read = () => { try { return parseInt(localStorage.getItem(key), 10) || 0; } catch (e) { return 0; } };
     const save = (v) => { try { v ? localStorage.setItem(key, v) : localStorage.removeItem(key); } catch (e) { /* private mode */ } };
 
@@ -22,7 +25,7 @@
     handle.innerHTML = "<span></span>";
     layout.appendChild(handle);
 
-    const clamp = (v) => Math.max(minSide, Math.min(v, layout.clientWidth - MIN_MAIN));
+    const clamp = (v) => Math.max(minSide, Math.min(v, maxSide, Math.max(minSide, layout.clientWidth - MIN_MAIN)));
     const place = (width) => {
       layout.style.setProperty("--split-side", `${width}px`);
       handle.setAttribute("aria-valuenow", String(Math.round(width)));
@@ -39,6 +42,7 @@
       if (!wide.matches) return;
       const stored = read();
       if (stored) apply(stored);
+      else if (defaultSide) apply(defaultSide);
       else place(side.getBoundingClientRect().width);
     };
 

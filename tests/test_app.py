@@ -1680,7 +1680,7 @@ def test_custom_session_builder_ladder_hint_retry():
         assert att.finished_at and len(att.plan) == 4 and att.answers[0].hint_used
         assert len(set(att.plan)) == 4  # the ladder never repeats a question
         att_id = att.id
-    ok(s, f"/sessions/{att_id}/done", contains=["Повторить ошибки", "Лёгкие", "дошёл до ступени"])
+    ok(s, f"/sessions/{att_id}/done", contains=["Лёгкие", "дошёл до ступени"])
     r = s.post(f"/sessions/{att_id}/retry")
     assert r.status_code == 302 and "/sessions/" in r.headers["Location"]
     # explanations at the end: answering moves straight to the next question

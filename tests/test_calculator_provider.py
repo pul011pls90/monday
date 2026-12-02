@@ -415,3 +415,230 @@ def test_playwright_bank_sheet_calculator_layout_and_plotting(tmp_path):
             browser.close()
     finally:
         server.shutdown()
+
+
+def test_playwright_sheet_layout_nav_results_and_alignment(tmp_path):
+    try:
+        from playwright.sync_api import sync_playwright
+    except Exception:
+        return
+
+    app = _make_app(tmp_path, desmos_key="")
+    with app.app_context():
+        stu = User(email="design_stu@monday.kg", name="Design Student", role="student", is_approved=True)
+        stu.set_password("Pass12345!")
+        adm = User(email="design_adm@monday.kg", name="Admin", role="admin", is_approved=True)
+        adm.set_password("StrongAdmin123!")
+        db.session.add_all([stu, adm])
+        db.session.flush()
+        db.session.add(StudentProfile(user_id=stu.id, exam="SAT", onboarded=True))
+        topic = ContentNode(code="des_t", name="Math", level="topic", exams=["SAT", "ORT"])
+        db.session.add(topic)
+        db.session.flush()
+        sub = ContentNode(code="des_s", name="Quadratics", level="subtopic", parent_id=topic.id, exams=["SAT", "ORT"])
+        db.session.add(sub)
+        db.session.flush()
+        node = ContentNode(code="des_alg", name="Algebra", level="node", parent_id=sub.id, exams=["SAT", "ORT"])
+        db.session.add(node)
+        db.session.flush()
+
+        qids = []
+        for idx in range(5):
+            q = Question(
+                skill_id=node.id,
+                exams=["SAT"],
+                difficulty=(idx % 3) + 1,
+                text=f"Question {idx + 1}: Solve $x^2 - {idx + 1} = 0$.",
+                options=["A", "B", "C", "D"],
+                correct="0",
+                status="published",
+            )
+            db.session.add(q)
+            db.session.flush()
+            qids.append(q.id)
+
+        cmp_q = Question(
+            skill_id=node.id,
+            exams=["ORT"],
+            difficulty=2,
+            text="Compare columns A and B.",
+            material=[{"type": "columns", "a": "$a+b-c$", "b": "$a-b+c$"}],
+            options=["A > B", "B > A", "A = B", "Cannot determine"],
+            correct="0",
+            status="published",
+        )
+        db.session.add(cmp_q)
+        db.session.flush()
+
+        bank_att = Attempt(user=stu, mode="bank", plan=qids, position=0, total=len(qids), draft={"exam": "SAT"})
+        db.session.add(bank_att)
+
+        # Finished session for session_done.html and finished work for result.html
+        sess_att = Attempt(
+            user=stu,
+            mode="free",
+            plan=[cmp_q.id],
+            position=1,
+            total=1,
+            score=0,
+            duration_sec=45,
+            finished_at=db.func.now(),
+            draft={"mode": "custom", "minutes": 10},
+        )
+        db.session.add(sess_att)
+
+        w = Work(author_id=adm.id, kind="collection", category="full", exam="ORT", title="ОРТ математика · вариант 1", status="published")
+        db.session.add(w)
+        db.session.flush()
+        v = WorkVersion(work_id=w.id, number=1, title="ОРТ математика · вариант 1", items=[cmp_q.snapshot()], time_limit_min=30)
+        db.session.add(v)
+        db.session.flush()
+        w.current_version_id = v.id
+        res_att = Attempt(
+            user=stu,
+            work_version_id=v.id,
+            mode="collection",
+            plan=[cmp_q.id],
+            position=1,
+            total=1,
+            score=0,
+            duration_sec=32,
+            finished_at=db.func.now(),
+        )
+        db.session.add(res_att)
+        db.session.commit()
+        bank_att_id, sess_att_id, res_att_id = bank_att.id, sess_att.id, res_att.id
+
+    app.config["SERVER_NAME"] = None
+    server = make_server("127.0.0.1", 0, app)
+    t = threading.Thread(target=server.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{server.server_port}"
+
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": 1440, "height": 900})
+            errs = []
+            page.on("pageerror", lambda e: errs.append(str(e)) if "ViewTransition" not in str(e) else None)
+            page.goto(f"{base}/login", wait_until="networkidle")
+            page.fill('input[name="email"]', "design_stu@monday.kg")
+            page.fill('input[name="password"]', "Pass12345!")
+            page.click('button[type="submit"]')
+            page.wait_for_load_state("networkidle")
+
+            # 1. Sheet page at 1440px: equal gaps closed & open, 340px sheet resizable 300..480px & persisted
+            page.goto(f"{base}/bank/s/{bank_att_id}/sheet", wait_until="networkidle")
+            gaps_closed = page.evaluate("""() => {
+                const m = document.querySelector('.ort-main').getBoundingClientRect();
+                const s = document.querySelector('.bb-sheet').getBoundingClientRect();
+                return {
+                    leftGap: Math.round(m.left),
+                    midGap: Math.round(s.left - m.right),
+                    rightGap: Math.round(window.innerWidth - s.right),
+                    sheetW: Math.round(s.width),
+                    hasDupProg: !!document.querySelector('.bb-sheet .bb-progress'),
+                };
+            }""")
+            assert abs(gaps_closed["leftGap"] - 24) <= 2, gaps_closed
+            assert abs(gaps_closed["midGap"] - 24) <= 2, gaps_closed
+            assert abs(gaps_closed["rightGap"] - 24) <= 2, gaps_closed
+            assert abs(gaps_closed["sheetW"] - 340) <= 2, gaps_closed
+            assert not gaps_closed["hasDupProg"]
+
+            # Resize answer sheet via .split-handle to 412px (3 * 24px), verify bounds 300..480 and persistence
+            sh = page.locator(".split-handle")
+            sh.focus()
+            for _ in range(3):
+                sh.press("ArrowLeft")
+            page.wait_for_timeout(100)
+            w_after = page.evaluate("() => Math.round(document.querySelector('.bb-sheet').getBoundingClientRect().width)")
+            assert 400 <= w_after <= 430, w_after
+            page.reload(wait_until="networkidle")
+            w_reload = page.evaluate("() => Math.round(document.querySelector('.bb-sheet').getBoundingClientRect().width)")
+            assert abs(w_reload - w_after) <= 2, (w_after, w_reload)
+
+            # Clamp max 480 and min 300
+            for _ in range(5):
+                sh.press("ArrowLeft")
+            assert page.evaluate("() => Math.round(document.querySelector('.bb-sheet').getBoundingClientRect().width)") == 480
+            for _ in range(10):
+                sh.press("ArrowRight")
+            assert page.evaluate("() => Math.round(document.querySelector('.bb-sheet').getBoundingClientRect().width)") == 300
+
+            # Reset to 340px via dblclick and open calculator -> equal 24px gaps across all 3 columns
+            sh.dblclick()
+            page.click("[data-calc-open]")
+            page.locator(".jxg-calc__board svg").wait_for(state="visible", timeout=5000)
+            page.wait_for_timeout(150)
+            gaps_open = page.evaluate("""() => {
+                const c = document.querySelector('[data-calc-pane]').getBoundingClientRect();
+                const m = document.querySelector('.ort-main').getBoundingClientRect();
+                const s = document.querySelector('.bb-sheet').getBoundingClientRect();
+                return {
+                    calcToQ: Math.round(m.left - c.right),
+                    qToSheet: Math.round(s.left - m.right),
+                    sheetToRight: Math.round(window.innerWidth - s.right),
+                };
+            }""")
+            assert abs(gaps_open["calcToQ"] - 24) <= 2, gaps_open
+            assert abs(gaps_open["qToSheet"] - 24) <= 2, gaps_open
+            assert abs(gaps_open["sheetToRight"] - 24) <= 2, gaps_open
+            page.click("[data-calc-close]")
+
+            # 2. Bottom navigation card: popover tabs, segmented scale, Статус/Сложность toggle, thick progress bar
+            page.click("[data-grid-toggle]")
+            page.locator("[data-grid-pop]").wait_for(state="visible", timeout=2000)
+            page.click("[data-grid-tab='levels']")
+            assert page.locator("[data-grid-panel='levels']").is_visible()
+            page.click("[data-grid-toggle]")
+
+            assert page.locator(".bank-scale__seg").count() == 5
+            assert page.locator(".bank-scale__seg.is-current").count() == 4
+            page.click("[data-scale-toggle]")
+            assert page.get_attribute("[data-scale]", "data-scale-mode") == "levels"
+            bar_h = page.evaluate("() => Math.round(document.querySelector('.bank-nav__bar').getBoundingClientRect().height)")
+            assert bar_h == 8, bar_h
+
+            # Single-question view matches with same card, popover, scale, progress bar
+            page.goto(f"{base}/bank/s/{bank_att_id}", wait_until="networkidle")
+            assert page.locator(".bank-nav .bank-scale__seg").count() == 5
+            assert page.locator(".bank-nav .bank-nav__bar").is_visible()
+            page.click("[data-grid-toggle]")
+            page.locator("[data-grid-pop]").wait_for(state="visible", timeout=2000)
+
+            # 3. Results pages: shared plain header (no canvas, no ring, no Что дальше, small button)
+            for url, expect_btn in ((f"/attempts/{res_att_id}/result", True), (f"/sessions/{sess_att_id}/done", False)):
+                page.goto(f"{base}{url}", wait_until="networkidle")
+                res_info = page.evaluate("""() => ({
+                    hasHeader: !!document.querySelector('.result-header'),
+                    hasCanvas: !!document.querySelector('.result-header canvas'),
+                    hasRing: !!document.querySelector('.score-ring, .dot-ring'),
+                    hasNext: !!document.querySelector('.sd-next-actions'),
+                    btnH: document.querySelector('.result-header__btn') ? Math.round(document.querySelector('.result-header__btn').getBoundingClientRect().height) : 0,
+                })""")
+                assert res_info["hasHeader"] and not res_info["hasCanvas"] and not res_info["hasRing"] and not res_info["hasNext"], res_info
+                if expect_btn:
+                    assert res_info["btnH"] == 36, res_info
+
+            # 4. Mobile 390px: results header stacks score above text; sheet stacks cleanly
+            page.set_viewport_size({"width": 390, "height": 844})
+            res_mob = page.evaluate("""() => {
+                const s = document.querySelector('.result-header__score').getBoundingClientRect();
+                const b = document.querySelector('.result-header__body').getBoundingClientRect();
+                return { sBottom: Math.round(s.bottom), bTop: Math.round(b.top), sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+            }""")
+            assert res_mob["bTop"] >= res_mob["sBottom"] and res_mob["sw"] <= res_mob["iw"] + 1, res_mob
+
+            page.goto(f"{base}/bank/s/{bank_att_id}/sheet", wait_until="networkidle")
+            sheet_mob = page.evaluate("""() => {
+                const m = document.querySelector('.ort-main').getBoundingClientRect();
+                const s = document.querySelector('.bb-sheet').getBoundingClientRect();
+                return { mBottom: Math.round(m.bottom), sTop: Math.round(s.top), sw: document.documentElement.scrollWidth, iw: window.innerWidth };
+            }""")
+            assert sheet_mob["sTop"] >= sheet_mob["mBottom"] and sheet_mob["sw"] <= sheet_mob["iw"] + 1, sheet_mob
+
+            assert errs == []
+            browser.close()
+    finally:
+        server.shutdown()

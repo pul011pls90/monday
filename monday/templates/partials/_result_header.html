@@ -1,0 +1,17 @@
+<section class="q-card result-header">
+  <div class="result-header__score">
+    <div class="result-header__pct num">{{ result_percent }}%</div>
+    <div class="result-header__sub">{{ result_sub }}</div>
+  </div>
+  <div class="result-header__body">
+    {% if result_overline %}<div class="eyebrow result-header__over">{{ result_overline }}</div>{% endif %}
+    <h1 class="result-header__title">{{ result_title }}</h1>
+    {% if result_time %}<div class="result-header__time">{{ result_time }}</div>{% endif %}
+    {% if result_hint %}<div class="result-header__hint small muted">{{ result_hint }}</div>{% endif %}
+    {% if result_btn_href and result_btn_label %}
+      <div class="result-header__actions">
+        <a class="btn btn--secondary btn--sm result-header__btn" href="{{ result_btn_href }}">{{ result_btn_label }}</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
