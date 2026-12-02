@@ -116,7 +116,9 @@
   if (lightbox) {
     const card = $("[data-lb-card]", lightbox);
     const stage = $("[data-lb-stage]", lightbox);
-    const lbImg = $("[data-lb-img]", lightbox) || $("img", lightbox);
+    // created on first open, so no empty <img> sits in every page's DOM
+    const lbImg = $("[data-lb-img]", lightbox) || Object.assign(document.createElement("img"), { alt: "", draggable: false });
+    lbImg.setAttribute("data-lb-img", "");
     const levelEl = $("[data-lb-level]", lightbox);
     const fitBtn = $("[data-lb-fit]", lightbox);
     const MIN_Z = 1, MAX_Z = 3, STEP_Z = 0.25;
@@ -180,6 +182,7 @@
       lastOpener = opener || img;
       resetZoom();
       if (card) card.style.setProperty("--lb-aspect", "1.6");
+      if (!lbImg.isConnected && stage) stage.appendChild(lbImg);
       lbImg.src = img.dataset.lightboxSrc || img.src;
       lbImg.alt = img.alt || "";
       lightbox.classList.add("is-open");
