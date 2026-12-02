@@ -576,6 +576,20 @@ def mark():
     return jsonify(marked=st.marked)
 
 
+@bp.route("/s/<int:attempt_id>/sheet-time", methods=["POST"])
+@question_bank_access_required(tier="free_quota")
+@student_required
+@limiter.limit(lambda: rate_limit_value("QBANK_RATE_LIMIT_ACTION", "90 per minute; 600 per hour"), key_func=abuse_rate_key)
+def sheet_time(attempt_id):
+    """Booklet view: add the seconds spent on a page to the attempt's running total."""
+    att = _own_bank_attempt(attempt_id)
+    draft = dict(att.draft or {})
+    draft["seconds"] = int(draft.get("seconds") or 0) + _seconds_arg()
+    att.draft = draft
+    db.session.commit()
+    return ("", 204)
+
+
 @bp.route("/time", methods=["POST"])
 @question_bank_access_required(tier="free_quota")
 @student_required

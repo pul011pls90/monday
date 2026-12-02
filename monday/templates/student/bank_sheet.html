@@ -16,6 +16,8 @@
   <div class="row" style="gap:8px">
     {{ ui.view_switch(url_for('bank.play', attempt_id=att.id, i=first_i), 'one') }}
   </div>
+  {% set spent = (att.draft or {}).get('seconds') or 0 %}
+  <span class="bank-timer" aria-label="{{ _('Время в банке вопросов') }}" data-tip="{{ _('Сколько времени ты решаешь') }}">{{ ui.icon('timer', 18) }}<span class="num" data-sheet-timer data-base="{{ spent }}" data-url="{{ url_for('bank.sheet_time', attempt_id=att.id) }}">{{ '%02d:%02d' % (spent // 60, spent % 60) if spent < 3600 else '%d:%02d:%02d' % (spent // 3600, spent % 3600 // 60, spent % 60) }}</span></span>
   <div class="row" style="gap:8px">
     {% if exam == 'SAT' %}<button type="button" class="btn btn--secondary btn--sm" data-drawer-open="entry" aria-label="{{ _('Правильная запись ответа') }}" data-tip="{{ _('Как правильно записать ответ') }}">{{ ui.icon('info', 16) }}<span class="btn-label">{{ _("Запись ответа") }}</span></button>{% endif %}
     <button type="button" class="btn btn--secondary btn--sm" data-drawer-open="ref" aria-label="{{ _('Формулы') }}" data-tip="{{ _('Справочник формул для этого экзамена') }}">{{ ui.icon('journal', 16) }}<span class="btn-label">{{ _("Формулы") }}</span></button>
@@ -89,7 +91,7 @@
       <p class="small muted bb-note" data-note hidden></p>
     </aside>
       {# page switcher + segmented scale + thick progress bar #}
-      <nav class="q-card bank-nav bb-nav" aria-label="{{ _('Страницы') }}">
+      <nav class="bb-foot" data-calc-bottom aria-label="{{ _('Страницы') }}">
         <div class="bank-nav__row">
           {% if p > 0 %}<a class="btn btn--secondary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p - 1) }}" data-prev>{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></a>
           {% else %}<span class="btn btn--secondary" aria-disabled="true" style="opacity:.45">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></span>{% endif %}

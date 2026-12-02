@@ -18,7 +18,3 @@
     {% endfor %}
   </div>
 </div>
-<div class="bank-nav__progress">
-  <p class="small">{{ _("Проверено:") }} <b class="num" data-checked>{{ checked }}</b> {{ _("из") }} {{ n }}</p>
-  <div class="bar bank-nav__bar"><span data-checked-bar style="width: {{ (100 * checked / n)|round(1) if n else 0 }}%"></span></div>
-</div>

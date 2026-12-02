@@ -106,4 +106,32 @@
     const res = await post(form.dataset.reveal, { i });
     if (res.status === 200) showAnswer(i, res);
   });
+
+  // time spent: ticks while the tab is visible, saved to the attempt every 30 s and on leaving
+  const tEl = $("[data-sheet-timer]");
+  if (tEl) {
+    let total = Number(tEl.dataset.base) || 0, unsent = 0;
+    const pad = (x) => String(x).padStart(2, "0");
+    const show = () => {
+      const h = Math.floor(total / 3600), m = Math.floor((total % 3600) / 60), sec = total % 60;
+      tEl.textContent = h ? `${h}:${pad(m)}:${pad(sec)}` : `${pad(m)}:${pad(sec)}`;
+    };
+    const flush = () => {
+      if (!unsent) return;
+      const body = new FormData();
+      body.set("seconds", unsent);
+      const csrf = $("input[name=csrf_token]", form);
+      if (csrf) body.set("csrf_token", csrf.value);
+      unsent = 0;
+      if (navigator.sendBeacon) navigator.sendBeacon(tEl.dataset.url, body);
+      else fetch(tEl.dataset.url, { method: "POST", body, keepalive: true, credentials: "same-origin" }).catch(() => {});
+    };
+    setInterval(() => {
+      if (document.hidden) return;
+      total += 1; unsent += 1; show();
+      if (unsent >= 30) flush();
+    }, 1000);
+    document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); });
+    window.addEventListener("pagehide", flush);
+  }
 })();
