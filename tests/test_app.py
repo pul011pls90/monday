@@ -1668,7 +1668,7 @@ def test_custom_session_builder_ladder_hint_retry():
         uid = User.query.filter_by(email="student11@monday.kg").first().id
         att = Attempt.query.filter_by(user_id=uid, mode="custom").order_by(Attempt.id.desc()).first()
         assert len(att.plan) == 1 and att.draft["cfg"]["count"] == 4
-    ok(s, url, contains=["Ступень", "Подсказка", "Закончить сессию сейчас"])
+    ok(s, url, contains=["Ступень", "Подсказка", "finish-form"])
     s.post(url, data={"action": "hint"})
     assert "hint-box" in s.get(url).data.decode()
     for _i in range(4):

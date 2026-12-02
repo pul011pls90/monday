@@ -27,7 +27,7 @@ from .subscriptions import (
     subscription_status_summary,
 )
 from .auth import link_invite_code
-from .constants import EXAMS, FORMAT_FOR_EXAM, LATIN_FORMATS, UNIVERSITY_EXAM, MISTAKE_REASONS, MODES, PACE, SESSION_LEVELS, SESSION_MINUTES, WORK_CATEGORIES
+from .constants import EXAMS, FORMAT_FOR_EXAM, LATIN_FORMATS, TEST_FORMATS, UNIVERSITY_EXAM, MISTAKE_REASONS, MODES, PACE, SESSION_LEVELS, SESSION_MINUTES, WORK_CATEGORIES
 from .extensions import db, limiter
 from .models import utcnow
 from .models import Assignment, Attempt, AttemptAnswer, BankState, ContentNode, Question, Skill, StudentProfile, StudentRecord, User, Work, WorkVersion
@@ -554,6 +554,7 @@ def session_play(attempt_id):
                            mode=MODES[att.mode], mode_key=att.mode, cfg=cfg, deadline=deadline,
                            hint=_hint_text(question) if idx in hints else None,
                            total=max(cfg.get("count") or 0, len(att.plan)), exam=exam,
+                           calculator=TEST_FORMATS.get(FORMAT_FOR_EXAM.get(exam, ""), TEST_FORMATS["plain"])["calculator"] or exam is None,
                            sheets=monday_formulas.sheets_for(current_user, exam), sheet_place="sessions")
 
 
