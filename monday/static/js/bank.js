@@ -123,14 +123,17 @@
   }));
   const scaleToggle = $("[data-scale-toggle]"), scale = $("[data-scale]");
   if (scaleToggle && scale) {
-    scaleToggle.addEventListener("click", () => {
-      const levels = scale.dataset.scaleMode !== "levels";
-      scale.dataset.scaleMode = levels ? "levels" : "status";
-      scaleToggle.setAttribute("aria-pressed", String(levels));
-      const sLbl = $("[data-scale-mode-label='status']", scaleToggle);
-      const lLbl = $("[data-scale-mode-label='levels']", scaleToggle);
-      if (sLbl) sLbl.classList.toggle("is-on", !levels);
-      if (lLbl) lLbl.classList.toggle("is-on", levels);
+    scaleToggle.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-scale-mode-label]");
+      if (!btn) return;
+      const mode = btn.dataset.scaleModeLabel;
+      scale.dataset.scaleMode = mode;
+      $$("[data-scale-mode-label]", scaleToggle).forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      $$("[data-legend]").forEach((l) => { l.hidden = l.dataset.legend !== mode; });
     });
   }
 
@@ -190,13 +193,11 @@
       if (!res.ok) { say("feedback--bad", data.error || ""); return; }
       attemptsEl.textContent = data.attempts;
       if (checkedEl) checkedEl.textContent = data.checked;
-      const checkedBar = $("[data-checked-bar]");
-      if (checkedBar && data.checked != null) {
-        const total = $$("[data-seg]").length || 1;
-        checkedBar.style.width = `${(100 * data.checked) / total}%`;
-      }
       const curSeg = $(`[data-seg="${form.dataset.i}"]`);
       if (curSeg) { curSeg.classList.toggle("is-ok", !!data.ok); curSeg.classList.toggle("is-bad", !data.ok); }
+      const okN = $("[data-count-ok]"), badN = $("[data-count-bad]");
+      if (okN) okN.textContent = $$(".bank-scale__seg.is-ok").length;
+      if (badN) badN.textContent = $$(".bank-scale__seg.is-bad").length;
       explainBtn.disabled = false;
       clearMarks();
       const chosen = $("input[name=given]:checked", form);

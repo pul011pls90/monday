@@ -4299,22 +4299,28 @@ button.ts__row:focus-visible { outline: 2px solid var(--pulse); outline-offset: 
 .bank-nav__row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .bank-nav__mid { position: relative; display: flex; align-items: center; justify-content: center; }
 .bank-nav .q-grid-pop { bottom: calc(100% + 12px); left: 50%; transform: translateX(-50%); z-index: 35; }
-.bank-scale-wrap { display: flex; flex-direction: column; gap: 6px; }
-.bank-scale__head { display: flex; align-items: center; justify-content: flex-end; }
-.bank-scale__toggle { background: none; border: 0; padding: 0; font: 600 12px/1.2 var(--font); color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
-.bank-scale__toggle .is-on { color: var(--text); font-weight: 700; }
-.bank-scale { display: flex; align-items: center; gap: 3px; width: 100%; }
-.bank-scale__seg { flex: 1 1 0; min-width: 2px; height: 8px; border-radius: 999px; background: var(--line-strong); transition: transform .12s, outline-color .12s; }
-.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-ok { background: var(--ok); }
-.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-bad { background: var(--bad); }
-.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-marked:not(.is-ok):not(.is-bad) { background: #E8A400; }
-.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-1 { background: #2F9E5B; }
-.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-2 { background: #D99A0B; }
-.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-3 { background: #D64545; }
-.bank-scale__seg.is-current { outline: 2px solid var(--accent); outline-offset: 1px; transform: translateY(-1px); height: 10px; }
-.bank-nav__progress { display: flex; flex-direction: column; gap: 6px; }
-.bank-nav__progress p { margin: 0; }
-.bank-nav__bar { height: 8px; border-radius: 999px; }
+.bank-scale-wrap { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.bank-scale__head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.bank-scale__modes { display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px; background: var(--surface-2, #F2F2EF); }
+.bank-scale__modes button { border: 0; background: none; padding: 5px 12px; border-radius: 999px; font: 600 12px/1.2 var(--font); color: var(--muted); cursor: pointer; }
+.bank-scale__modes button.is-on { background: var(--surface, #fff); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+.bank-scale__count { margin: 0; }
+.bank-scale { display: flex; align-items: center; gap: var(--gap, 3px); width: 100%; min-width: 0; padding: 0 3px; }
+.bank-scale__seg { flex: 1 1 0; min-width: 0; height: 8px; border-radius: 999px; background: var(--line-strong); transition: transform .12s, background-color .2s; }
+.bank-scale__seg:hover { transform: scaleY(1.5); }
+.bank-scale__page { display: flex; gap: var(--gap, 3px); flex-basis: 0; min-width: 14px; padding: 3px; margin: -3px; border-radius: 999px; box-shadow: inset 0 0 0 2px var(--accent); }
+.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-ok, .dot--ok { background: var(--ok); }
+.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-bad, .dot--bad { background: var(--bad); }
+.bank-scale[data-scale-mode="status"] .bank-scale__seg.is-marked:not(.is-ok):not(.is-bad), .dot--mark { background: #E8A400; }
+.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-1, .dot--l1 { background: #2F9E5B; }
+.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-2, .dot--l2 { background: #D99A0B; }
+.bank-scale[data-scale-mode="levels"] .bank-scale__seg.lvl-3, .dot--l3 { background: #D64545; }
+.bank-scale__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; color: var(--muted); }
+.bank-scale__legend[hidden] { display: none; }
+.bank-scale__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.bank-scale__legend b { color: var(--text); }
+.bank-scale__legend .dot { width: 8px; height: 8px; border-radius: 999px; display: inline-block; }
+.bank-scale__legend .dot:not([class*="dot--"]) { background: var(--line-strong); }
 @media (max-width: 760px) {
   .bank-nav__row { justify-content: center; }
   .bank-nav__mid { order: -1; width: 100%; }

@@ -94,7 +94,7 @@
           {% if p > 0 %}<a class="btn btn--secondary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p - 1) }}" data-prev>{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></a>
           {% else %}<span class="btn btn--secondary" aria-disabled="true" style="opacity:.45">{{ ui.icon('arrow-left', 18) }}<span class="btn-label">{{ _("Назад") }}</span></span>{% endif %}
           <div class="bank-nav__mid">
-            <button type="button" class="btn btn--ghost test-foot__counter" data-grid-toggle aria-expanded="false">{{ _("Страница %(k)s из %(n)s", k=p + 1, n=pages|length) }} <span class="muted">· {{ _("вопросы") }} {{ ranges[p] }}</span> ▾</button>
+            <button type="button" class="btn btn--ghost test-foot__counter" data-grid-toggle aria-expanded="false">{{ _("Страница %(k)s из %(n)s", k=p + 1, n=pages|length) }} ▾</button>
             {% include "partials/_bank_grid_pop.html" %}
           </div>
           {% if p + 1 < pages|length %}<a class="btn btn--primary" href="{{ url_for('bank.sheet', attempt_id=att.id, p=p + 1) }}" data-next><span class="btn-label">{{ _("Вперёд") }}</span>{{ ui.icon('arrow-right', 18) }}</a>

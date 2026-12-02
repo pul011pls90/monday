@@ -51,6 +51,9 @@
     if (!b) { b = document.createElement("b"); fb.prepend(b); }
     b.textContent = ok ? form.dataset.okLabel : form.dataset.badLabel;
     $("[data-reveal-btn]", fb).hidden = false;
+    const okN = $("[data-count-ok]", form), badN = $("[data-count-bad]", form);
+    if (okN) okN.textContent = $$(".bank-scale__seg.is-ok", form).length;
+    if (badN) badN.textContent = $$(".bank-scale__seg.is-bad", form).length;
   };
 
   $("[data-check-page]", form).addEventListener("click", async (e) => {
@@ -68,8 +71,6 @@
       if (res.explanation) showAnswer(i, res);
       if (res.checked != null) {
         $("[data-checked]", form).textContent = res.checked;
-        const bar = $("[data-checked-bar]", form);
-        if (bar) bar.style.width = `${(100 * res.checked) / Number(form.dataset.total || 1)}%`;
       }
     }
     btn.disabled = false;
@@ -103,14 +104,17 @@
   }
   const scaleToggle = $("[data-scale-toggle]", form), scale = $("[data-scale]", form);
   if (scaleToggle && scale) {
-    scaleToggle.addEventListener("click", () => {
-      const levels = scale.dataset.scaleMode !== "levels";
-      scale.dataset.scaleMode = levels ? "levels" : "status";
-      scaleToggle.setAttribute("aria-pressed", String(levels));
-      const sLbl = $("[data-scale-mode-label='status']", scaleToggle);
-      const lLbl = $("[data-scale-mode-label='levels']", scaleToggle);
-      if (sLbl) sLbl.classList.toggle("is-on", !levels);
-      if (lLbl) lLbl.classList.toggle("is-on", levels);
+    scaleToggle.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-scale-mode-label]");
+      if (!btn) return;
+      const mode = btn.dataset.scaleModeLabel;
+      scale.dataset.scaleMode = mode;
+      $$("[data-scale-mode-label]", scaleToggle).forEach((b) => {
+        const on = b === btn;
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", String(on));
+      });
+      $$("[data-legend]", form).forEach((l) => { l.hidden = l.dataset.legend !== mode; });
     });
   }
 
