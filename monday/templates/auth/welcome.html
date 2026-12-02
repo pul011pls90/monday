@@ -95,19 +95,21 @@
           </div>
           <span class="field__hint">{{ _("Не короче 8 символов.") }}</span>
         </div>
-        <div class="field" data-student-only>
-          <label for="age">{{ _("Возраст") }}</label>
-          <input class="input" id="age" name="age" type="number" min="6" max="99" inputmode="numeric" required value="{{ form.get('age', '') }}" placeholder="16" data-age-input>
-          <span class="field__hint">{{ _("Если тебе меньше 18 лет, понадобится подтверждение родителя по коду из письма.") }}</span>
+        <div class="auth-pair" data-student-only>
+          <div class="field">
+            <label for="age">{{ _("Возраст") }}</label>
+            <input class="input" id="age" name="age" type="number" min="6" max="99" inputmode="numeric" required value="{{ form.get('age', '') }}" placeholder="16" data-age-input>
+          </div>
+          <div class="field">
+            <label for="invite_code">{{ _("Код учителя") }} <span class="auth-optional">{{ _("необязательно") }}</span></label>
+            <input class="input input--mono" id="invite_code" name="invite_code" placeholder="MND-XXXX" value="{{ form.get('invite_code', '') or '' }}" autocapitalize="characters">
+          </div>
+          <span class="field__hint auth-pair__hint">{{ _("Если тебе меньше 18 лет, понадобится подтверждение родителя по коду из письма.") }}</span>
         </div>
         <div class="field" data-minor-only hidden>
           <label for="parent_email">{{ _("Email родителя или законного представителя") }}</label>
           <input class="input" id="parent_email" name="parent_email" type="email" autocomplete="off" value="{{ form.get('parent_email', '') }}" placeholder="parent@mail.com">
           <span class="field__hint">{{ _("Отправим туда 6-значный код для открытия доступа.") }}</span>
-        </div>
-        <div class="field" data-student-only>
-          <label for="invite_code">{{ _("Код от учителя") }} <span class="muted" style="font-weight:400">{{ _("— если есть") }}</span></label>
-          <input class="input input--mono" id="invite_code" name="invite_code" placeholder="MND-XXXX" value="{{ form.get('invite_code', '') or '' }}" autocapitalize="characters">
         </div>
         <p class="auth-hint" data-teacher-only hidden>{{ _("Аккаунт учителя откроется после проверки. Обычно это занимает день.") }}</p>
         <button class="btn btn--primary btn--lg btn--block" type="submit">{{ _("Создать аккаунт") }}</button>

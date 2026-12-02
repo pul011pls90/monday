@@ -27,6 +27,7 @@
   const ripples = [];
   let boost = 0;            // click "warp": the spiral speeds up for a moment
   let center = { x: 0, y: 0 };
+  let focusX = 0;              // x of the spiral's centre (middle of the free area)
 
   /* ------------------------------------------------------------------ spiral items */
 
@@ -183,8 +184,11 @@
   let cols = 0, rows = 0;
 
   function resize() {
-    const r = stage.getBoundingClientRect();
-    W = r.width; H = r.height;
+    // the canvas is a fixed layer over the whole viewport; the spiral sits in the
+    // middle of the free (left) column when the card has its own column
+    W = window.innerWidth; H = window.innerHeight;
+    const sw = stage.getBoundingClientRect().width;
+    focusX = sw < W * 0.9 ? sw * 0.5 : W * 0.5;
     dpr = Math.min(window.devicePixelRatio || 1, 2);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
@@ -300,7 +304,7 @@
     pointer.cy += (pointer.y - pointer.cy) * 0.18;
     pointer.presence += ((pointer.inside ? 1 : 0) - pointer.presence) * 0.08;
     center = {
-      x: W * 0.5 - pointer.sx * 28 + Math.sin(t * 0.13) * 14,
+      x: focusX - pointer.sx * 28 + Math.sin(t * 0.13) * 14,
       y: H * 0.46 - pointer.sy * 22 + Math.cos(t * 0.1) * 10,
     };
     updateAxis(t);
@@ -308,19 +312,21 @@
     if (!reduceMotion) requestAnimationFrame(frame);
   }
 
-  stage.addEventListener("pointermove", (e) => {
-    const r = stage.getBoundingClientRect();
-    pointer.x = e.clientX - r.left;
-    pointer.y = e.clientY - r.top;
-    pointer.nx = (pointer.x / r.width) * 2 - 1;
-    pointer.ny = (pointer.y / r.height) * 2 - 1;
-    pointer.inside = true;
+  // pointer anywhere on the page drives the dots; over the card the lens fades out
+  // and clicks belong to the form
+  const overCard = (e) => !!(e.target.closest && e.target.closest(".auth-card"));
+  window.addEventListener("pointermove", (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.nx = (pointer.x / W) * 2 - 1;
+    pointer.ny = (pointer.y / H) * 2 - 1;
+    pointer.inside = !overCard(e);
     if (reduceMotion) frame(performance.now());
   });
-  stage.addEventListener("pointerleave", () => { pointer.inside = false; pointer.nx = 0; pointer.ny = 0; });
-  stage.addEventListener("pointerdown", (e) => {
-    const r = stage.getBoundingClientRect();
-    const at = { x: e.clientX - r.left, y: e.clientY - r.top };
+  document.documentElement.addEventListener("pointerleave", () => { pointer.inside = false; pointer.nx = 0; pointer.ny = 0; });
+  window.addEventListener("pointerdown", (e) => {
+    if (overCard(e) || (e.target.closest && e.target.closest("a, button, input, select, label, summary"))) return;
+    const at = { x: e.clientX, y: e.clientY };
     shift = (shift + 0.125) % 0.5;
     ripples.push({ ...at, t0: performance.now() / 1000, shift });
     const next = step + 1 >= WORD.length ? -1 : step + 1;   // M → O → N → D → A → Y → MONDAY → free
