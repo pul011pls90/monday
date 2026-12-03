@@ -266,9 +266,7 @@ def start():
             abort(403)
         plan = allowed_plan
     # short questions first, long ones last (ORT: within each part), so a page reads easily and neighbours match in size
-    size = {q.id: print_height(q) for q in picked}
-    part = {q.id: (0 if exam == "ORT" and _is_compare(q.material) else 1) for q in picked}
-    plan.sort(key=lambda qid: (part.get(qid, 1), size.get(qid, 0)))
+    plan = mixed_order(plan, {q.id: q for q in picked}, exam)
     att = Attempt(user=current_user, mode="bank", plan=plan, position=0, total=len(plan), draft={"exam": exam})
     db.session.add(att)
     db.session.commit()
@@ -353,7 +351,8 @@ def play(attempt_id):
 
 # --------------------------------------------------------------------------- booklet view
 
-# A page shows 4 short questions (2 rows of 2), or 2 long ones (one per row), or 1 question with a picture.
+# A page is filled with rows up to a height budget: short questions two to a row, long ones one per row;
+# a question with a picture has a page of its own.
 
 
 def _is_compare(material):
@@ -407,24 +406,54 @@ def print_height(q):
     return h
 
 
-BOOKLET_ROWS = 3  # rows of questions on one booklet page
+def mixed_order(plan, by_id, exam):
+    """Short questions first, long ones last (ORT: within each part), and choice and typed-answer questions taken in turns,
+    two at a time, so every page mixes both kinds while the two questions in a row stay alike."""
+    size = {qid: print_height(q) for qid, q in by_id.items()}
+    out = []
+    for part in (0, 1):
+        groups = {}
+        for qid in plan:
+            q = by_id.get(qid)
+            if q is None or (0 if exam == "ORT" and _is_compare(q.material) else 1) != part:
+                continue
+            groups.setdefault(q.answer_type == "number", []).append(qid)
+        lists = [sorted(g, key=lambda qid: size.get(qid, 0)) for g in groups.values()]
+        taken = [0] * len(lists)
+        while any(t < len(lst) for t, lst in zip(taken, lists)):
+            # the kind that is furthest behind its share goes next
+            k = min((k for k in range(len(lists)) if taken[k] < len(lists[k])), key=lambda k: taken[k] / len(lists[k]))
+            out += lists[k][taken[k]:taken[k] + 2]
+            taken[k] += 2
+    return out + [qid for qid in plan if qid not in by_id]
+
+
+BOOKLET_ROWS = 8  # at most this many rows of questions on one booklet page
+BOOKLET_LINES = 40  # and about this much text: a page of short questions fills the screen, long ones get fewer rows
+
+
+def _row_height(row):
+    return max(print_height(it) for _i, it in row) + 2  # + the number, the check line and the gap
 
 
 def booklet_pages(items):
     """items: [(index, item)] → pages: [{"rows": [[(i, item), …], …], "compare": bool}].
-    Short questions go two to a row, long ones one to a row, at most BOOKLET_ROWS rows a page; a question with a picture
+    Short questions go two to a row, long ones one to a row, rows fill a page up to BOOKLET_LINES (at most BOOKLET_ROWS
+    rows); a question with a picture
     has a page of its own. Comparisons and other questions never share a page (ORT parts); order is kept."""
-    pages, state = [], {"rows": [], "kind": None}
+    pages, state = [], {"rows": [], "kind": None, "lines": 0}
 
     def close():
         if state["rows"]:
             pages.append({"rows": state["rows"], "compare": state["kind"]})
-        state["rows"] = []
+        state["rows"], state["lines"] = [], 0
 
     def add(row):
-        if len(state["rows"]) >= BOOKLET_ROWS:
+        h = _row_height(row)
+        if len(state["rows"]) >= BOOKLET_ROWS or (state["rows"] and state["lines"] + h > BOOKLET_LINES):
             close()
         state["rows"].append(row)
+        state["lines"] += h
 
     pending = None  # a short question waiting for a neighbour
     for i, item in items:

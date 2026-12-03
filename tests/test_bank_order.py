@@ -27,5 +27,26 @@ def test_bank_session_runs_short_to_long():
     for exam in ("SAT", "ORT"):
         qs = _plan(c, exam)
         assert len(qs) > 3
-        keys = [((0 if exam == "ORT" and _is_compare(q.material) else 1), print_height(q)) for q in qs]
-        assert keys == sorted(keys)
+        parts = [0 if exam == "ORT" and _is_compare(q.material) else 1 for q in qs]
+        assert parts == sorted(parts)
+        for part in set(parts):  # within each answer kind: short to long
+            for kind in ("choice", "number"):
+                hs = [print_height(q) for q, pt in zip(qs, parts) if pt == part and q.answer_type == kind]
+                assert hs == sorted(hs)
+
+
+def test_booklet_pages_mix_kinds_and_fill_up():
+    from types import SimpleNamespace
+    from monday.bank import booklet_pages, mixed_order
+    qs = {k: SimpleNamespace(id=k, material=[], text=f"Вычислите {k}", options=[] if k % 3 else ["1", "2", "3", "4"],
+                             image_path=None, answer_type="choice" if k % 3 == 0 else "number") for k in range(30)}
+    plan = mixed_order(list(qs), qs, "ALG10")
+    assert sorted(plan) == sorted(qs)
+    items = [(i, {"text": qs[qid].text, "options": qs[qid].options, "answer_type": qs[qid].answer_type})
+             for i, qid in enumerate(plan)]
+    pages = booklet_pages(items)
+    first = [it for row in pages[0]["rows"] for _i, it in row]
+    assert len(first) > 6  # more than three rows of short questions
+    assert {it["answer_type"] for it in first} == {"choice", "number"}
+    for row in pages[0]["rows"]:  # the two questions in a row are of one kind
+        assert len({it["answer_type"] for _i, it in row}) == 1
