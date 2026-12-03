@@ -5819,3 +5819,12 @@ details.bank-meta > summary::-webkit-details-marker { display: none; }
 .bb-grid.bb-grid--boxed .ort-q { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }  /* boxes line up whatever the number's width */
 .bb-box__answer { padding: 6px 18px 16px; }
 .bb-box__answer .input { max-width: 240px; width: 100%; }
+
+/* Bank booklet: the answer sheet stays in view while the questions scroll — pinned under the sticky header and tools bar
+   (125px) and above the fixed page switcher (69px); a long sheet scrolls inside itself. One column: back in the flow. */
+@media (min-width: 1240px) {
+  .ort-layout.bb .bb-sheet { position: sticky; top: 141px; align-self: start; max-height: calc(100vh - 226px); overflow-y: auto; overscroll-behavior: contain; }
+}
+@container calc-page (max-width: 820px) {
+  .ort-layout.bb .bb-sheet { position: static; max-height: none; overflow: visible; }
+}
