@@ -1,7 +1,36 @@
 /* ==========================================================================
    Monday Coordinate Vertices to M — Brand Loader (Variant I)
-   Standalone, non-blocking bottom-right SVG badge. Zero dependencies.
+   Standalone blank intro veil + bottom-right SVG badge. Zero dependencies.
    ========================================================================== */
+
+.monday-vertex-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: #FFFFFF;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  will-change: opacity;
+}
+
+.monday-vertex-veil.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  display: none;
+}
+
+html[data-theme="dark"] .monday-vertex-veil,
+html.dark .monday-vertex-veil {
+  background: #0D0D0D;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .monday-vertex-veil {
+    background: #0D0D0D;
+  }
+}
 
 .monday-vertex-loader {
   --mvl-grid: rgba(209, 209, 206, 0.55); /* #D1D1CE at 55% peak opacity */

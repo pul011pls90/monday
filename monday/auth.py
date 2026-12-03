@@ -125,7 +125,12 @@ def login():
             session["invite_code"] = pending_code
             return redirect(url_for("auth.join", code=pending_code))
         return redirect(_safe_next(request.args.get("next")) or _home_for(user))
-    return _no_store_render("auth/welcome.html", tab="login", form={})
+    return _no_store_render(
+        "auth/welcome.html",
+        tab="login",
+        form={},
+        show_intro=not bool(session.get("_flashes")),
+    )
 
 
 GOOGLE_AUTH = "https://accounts.google.com/o/oauth2/v2/auth"

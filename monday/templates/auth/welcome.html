@@ -5,6 +5,10 @@
 {% block body_class %}auth-body{% endblock %}
 
 {% block body %}
+{% if show_intro %}
+<div class="monday-vertex-veil" data-monday-vertex-veil aria-hidden="true"></div>
+<noscript><style>.monday-vertex-veil{display:none!important}</style></noscript>
+{% endif %}
 <div class="auth" data-theme="light">
 
   {# ------------------------------------------------------------ left: spiral of maths + halftone dots #}

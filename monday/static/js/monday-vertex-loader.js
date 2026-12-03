@@ -40,6 +40,7 @@
   var DOT_MAX_R = 9.5;
 
   var host = null;
+  var veil = null;
   var gridGroup = null;
   var dotsGroup = null;
   var dotEls = [];
@@ -184,8 +185,17 @@
     }
   }
 
+  function dismissVeil() {
+    if (!veil) return;
+    veil.style.transition = "";
+    veil.style.opacity = "0";
+    veil.classList.add("is-done");
+    veil = null;
+  }
+
   function hide() {
     cancelPending();
+    dismissVeil();
     if (!host) return;
     host.style.transition = "";
     host.style.opacity = "0";
@@ -196,6 +206,11 @@
     host.style.transition = "";
     host.style.opacity = "1";
     host.classList.add("is-active");
+    if (veil) {
+      veil.classList.remove("is-done");
+      veil.style.transition = "";
+      veil.style.opacity = "1";
+    }
 
     gridGroup.setAttribute("opacity", "0");
     dotsGroup.setAttribute("opacity", "1");
@@ -211,25 +226,38 @@
     host.style.transition = "";
     host.style.opacity = "1";
     host.classList.add("is-active");
+    if (veil) {
+      veil.classList.remove("is-done");
+      veil.style.transition = "";
+      veil.style.opacity = "1";
+    }
 
     gridGroup.setAttribute("opacity", "0");
     dotsGroup.setAttribute("opacity", "0");
     outlineEl.setAttribute("opacity", "0");
     fillEl.setAttribute("opacity", "1");
 
-    // Hold static mark for 0.6 s, then fade out cleanly
+    // Hold static mark for 0.6 s, then fade veil + mark out cleanly to reveal login
     fadeTimerId = window.setTimeout(function () {
       host.style.transition = "opacity 240ms ease";
       host.style.opacity = "0";
+      if (veil) {
+        veil.style.transition = "opacity 240ms ease";
+        veil.style.opacity = "0";
+      }
       fadeTimerId = window.setTimeout(function () {
         hide();
       }, 260);
     }, 600);
   }
 
-  function play() {
+  function play(opts) {
     cancelPending();
     if (!ensureMounted()) return;
+
+    if (opts && opts.veil) {
+      veil = opts.veil;
+    }
 
     if (prefersReducedMotion()) {
       playReducedMotion();
@@ -279,12 +307,15 @@
       outlineEl.setAttribute("opacity", strokeAlpha.toFixed(3));
       fillEl.setAttribute("opacity", fillAlpha.toFixed(3));
 
-      // 1.70 - 2.20s: Hold briefly (1.70 - 1.88s), then fade container out (1.88 - 2.20s)
+      // 1.70 - 2.20s: Hold briefly (1.70 - 1.88s), then fade blank veil + monogram out to reveal login
       if (t >= 1.88) {
         var fadeP = easeInOutCubic((t - 1.88) / 0.32);
-        host.style.opacity = (1 - fadeP).toFixed(3);
+        var inv = (1 - fadeP).toFixed(3);
+        host.style.opacity = inv;
+        if (veil) veil.style.opacity = inv;
       } else {
         host.style.opacity = "1";
+        if (veil) veil.style.opacity = "1";
       }
 
       if (t < 2.20) {
@@ -302,9 +333,16 @@
     hide: hide
   };
 
+  function boot() {
+    var introVeil = document.querySelector("[data-monday-vertex-veil]");
+    if (introVeil) {
+      play({ veil: introVeil });
+    }
+  }
+
   if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", play, { once: true });
+    document.addEventListener("DOMContentLoaded", boot, { once: true });
   } else {
-    play();
+    boot();
   }
 })();
