@@ -96,7 +96,11 @@ def test_bank_option_and_session():
     att_id = int(r.location.split("/bank/s/")[1].split("/")[0])
     with APP.app_context():
         assert db.session.get(Attempt, att_id).plan
-    assert "· Алгебра 10–11" in ok(c, r.location).get_data(as_text=True)
+    sheet = ok(c, r.location).get_data(as_text=True)
+    assert "· Алгебра 10–11" in sheet
+    assert "bb-grid--boxed" in sheet and 2 <= sheet.count('class="bb-box"') <= 8  # boxed like ORT, at most 8 a page
+    ort = c.post("/bank/start", data={"exam": "ORT"})
+    assert "bb-grid--boxed" not in ok(c, ort.location).get_data(as_text=True)
 
 
 def test_a_topic_test_can_be_handed_in():

@@ -39,7 +39,7 @@
         <span>{{ _("Ответ: (А), если величина в колонке А больше; (Б), если величина в колонке Б больше; (В), если обе величины равны; (Г), если по имеющейся информации невозможно определить, какая из величин больше.") }}</span>
       </div>
       {% endif %}
-      <div class="ort-grid bb-grid{{ ' ort-grid--cmp' if page.compare }}">
+      <div class="ort-grid bb-grid{{ ' ort-grid--cmp' if page.compare }}{{ ' bb-grid--boxed' if boxed }}">
         {% for row in page.rows %}{% for i, item in row %}{% set d = done.get(i) %}
         <article class="ort-q{{ ' bb-wide' if row|length == 1 }}{{ ' bb-left' if row|length == 2 and loop.first }}{{ (' is-ok' if d.ok else ' is-bad') if d }}"
                  id="question-{{ i + 1 }}" data-q="{{ i }}" data-type="{{ item.answer_type }}">
@@ -47,10 +47,25 @@
           <div class="ort-q__body">
             {% set cmp = item.material and item.material[0].type == 'columns' %}
             {% set text = (item.text|replace('Сравните величины в колонках А и Б.', '')|trim) if cmp else item.text %}
+            {% if boxed %}
+            {# school algebra: each question in its own box, like the ORT comparison tables #}
+            <div class="bb-box">
+              <div class="bb-box__head">{{ _("Выберите ответ") if item.answer_type == 'choice' else _("Запишите ответ в бланк") }}</div>
+              {% if text %}<div class="bb-box__text math">{{ text }}</div>{% endif %}
+              {% if item.image_path %}<div class="bb-box__fig">{{ ui.figure(item) }}</div>{% endif %}
+              {% if item.material %}<div class="bb-box__fig">{{ ui.material(item) }}</div>{% endif %}
+              {% if item.answer_type == 'choice' %}
+              <ol class="bb-box__opts bb-options">{% for opt in item.options %}
+                <li><label><input type="radio" name="c{{ i }}" value="{{ loop.index0 }}" {{ 'checked' if d and d.given == loop.index0|string }}><b>({{ L[loop.index0] }})</b> <span class="math">{{ opt }}</span></label></li>{% endfor %}
+              </ol>
+              {% endif %}
+            </div>
+            {% else %}
             {% if text %}<div class="ort-q__text math">{{ text }}</div>{% endif %}
             {{ ui.figure(item) }}
             {{ ui.material(item) }}
-            {% if item.answer_type == 'choice' and not cmp %}
+            {% endif %}
+            {% if boxed %}{% elif item.answer_type == 'choice' and not cmp %}
               <ol class="ort-q__options bb-options">{% for opt in item.options %}
                 <li><label><input type="radio" name="c{{ i }}" value="{{ loop.index0 }}" {{ 'checked' if d and d.given == loop.index0|string }}><b>({{ L[loop.index0] }})</b> <span class="math">{{ opt }}</span></label></li>{% endfor %}
               </ol>

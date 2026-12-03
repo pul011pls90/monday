@@ -22,7 +22,7 @@ from .abuse import (
     record_404_probe,
 )
 from .subscriptions import claim_free_question_access, has_question_bank_access
-from .constants import COLLECTION_EXAMS, EXAMS, FORMAT_FOR_EXAM, TEST_FORMATS, UNIVERSITY_EXAM
+from .constants import COLLECTION_EXAMS, EXAMS, FORMAT_FOR_EXAM, SCHOOL_EXAMS, TEST_FORMATS, UNIVERSITY_EXAM
 from .extensions import db, limiter
 from .formulas import sheets_for
 from .models import Attempt, AttemptAnswer, BankState, ContentNode, Question, Work
@@ -428,7 +428,7 @@ def mixed_order(plan, by_id, exam):
     return out + [qid for qid in plan if qid not in by_id]
 
 
-BOOKLET_ROWS = 8  # at most this many rows of questions on one booklet page
+BOOKLET_ROWS = 4  # at most this many rows (8 questions) on one booklet page
 BOOKLET_LINES = 40  # and about this much text: a page of short questions fills the screen, long ones get fewer rows
 
 
@@ -532,6 +532,7 @@ def sheet(attempt_id):
     page_of = {k: pk for pk, pg in enumerate(pages) for row in pg["rows"] for k, _it in row}
     grid = _bank_grid(att, plan, st, diff, current_p=p, page_of=page_of)
     return render_template("student/bank_sheet.html", att=att, exam=exam, pages=pages, p=p, page_state=page_state, ranges=ranges,
+                           boxed=exam in SCHOOL_EXAMS,
                            page=pages[p] if pages else {"rows": [], "compare": False}, done=done, grid=grid, n=len(plan),
                            letters=_letters(exam), calculator=fmt["calculator"] or exam is None, sheets=sheets_for(current_user, exam), sheet_place="bank",
                            checked=len({a.question_id for a in att.answers}),
