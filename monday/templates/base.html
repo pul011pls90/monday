@@ -22,6 +22,7 @@
   <link rel="stylesheet" href="{{ url_for('static', filename='css/monday.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/brand.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/transitions.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/monday-vertex-loader.css') }}">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.ico') }}" sizes="any">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon.svg') }}" type="image/svg+xml">
   <link rel="icon" href="{{ url_for('static', filename='img/favicon-32.png') }}" type="image/png" sizes="32x32">
@@ -83,6 +84,7 @@
   <script defer src="{{ url_for('static', filename='js/deploy-safety.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/pwa.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/nav.js') }}"></script>
+  <script defer src="{{ url_for('static', filename='js/monday-vertex-loader.js') }}"></script>
   {% if current_user.is_authenticated and current_user.role in ('admin', 'sales_manager', 'supervisor') %}
   <script defer src="{{ url_for('static', filename='js/components/drawer.js') }}"></script>
   <script defer src="{{ url_for('static', filename='js/components/combobox.js') }}"></script>

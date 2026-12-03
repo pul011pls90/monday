@@ -1,0 +1,92 @@
+/* ==========================================================================
+   Monday Coordinate Vertices to M — Brand Loader (Variant I)
+   Standalone, non-blocking bottom-right SVG badge. Zero dependencies.
+   ========================================================================== */
+
+.monday-vertex-loader {
+  --mvl-grid: rgba(209, 209, 206, 0.55); /* #D1D1CE at 55% peak opacity */
+  --mvl-dot: #265AE0;
+  --mvl-stroke: url(#monday-vertex-grad);
+  --mvl-fill: url(#monday-vertex-grad);
+
+  position: fixed;
+  right: calc(20px + env(safe-area-inset-right, 0px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  width: 72px;
+  height: 72px;
+  z-index: 9999;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  opacity: 0;
+  visibility: hidden;
+  contain: layout style;
+}
+
+.monday-vertex-loader.is-active {
+  visibility: visible;
+}
+
+.monday-vertex-loader__svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.monday-vertex-loader__grid line {
+  stroke: var(--mvl-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.monday-vertex-loader__dots circle {
+  fill: var(--mvl-dot);
+}
+
+.monday-vertex-loader__outline {
+  fill: none;
+  stroke: var(--mvl-stroke);
+  stroke-width: 8;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.monday-vertex-loader__fill {
+  fill: var(--mvl-fill);
+  stroke: none;
+}
+
+/* Night / Dark mode — pure white #FFFFFF across dots, stroke, and final monogram */
+html[data-theme="dark"] .monday-vertex-loader,
+html.dark .monday-vertex-loader {
+  --mvl-grid: rgba(255, 255, 255, 0.22);
+  --mvl-dot: #FFFFFF;
+  --mvl-stroke: #FFFFFF;
+  --mvl-fill: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) .monday-vertex-loader {
+    --mvl-grid: rgba(255, 255, 255, 0.22);
+    --mvl-dot: #FFFFFF;
+    --mvl-stroke: #FFFFFF;
+    --mvl-fill: #FFFFFF;
+  }
+}
+
+/* Mobile sizing & safe-area offset */
+@media (max-width: 767.98px) {
+  .monday-vertex-loader {
+    right: calc(14px + env(safe-area-inset-right, 0px));
+    bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+    width: 52px;
+    height: 52px;
+  }
+}
