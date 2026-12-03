@@ -99,6 +99,9 @@ def test_bank_option_and_session():
     sheet = ok(c, r.location).get_data(as_text=True)
     assert "· Алгебра 10–11" in sheet
     assert "bb-grid--boxed" in sheet and 2 <= sheet.count('class="bb-box"') <= 8  # boxed like ORT, at most 8 a page
+    import re
+    for i in re.findall(r'class="bb-box__answer">\s*<input class="input input--mono" name="c(\d+)"', sheet):
+        assert f'name="q{i}"' in sheet  # a typed answer has a box under the question and a line on the sheet
     ort = c.post("/bank/start", data={"exam": "ORT"})
     assert "bb-grid--boxed" not in ok(c, ort.location).get_data(as_text=True)
 

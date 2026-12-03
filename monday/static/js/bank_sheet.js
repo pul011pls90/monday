@@ -14,8 +14,17 @@
       .then((r) => r.json().catch(() => ({})).then((j) => ({ status: r.status, ...j })));
   };
 
+  // the box under a question and the line on the sheet are the same typed answer
+  form.addEventListener("input", (e) => {
+    const m = /^([cq])(\d+)$/.exec(e.target.name || "");
+    if (!m || e.target.type === "radio") return;
+    const other = form.querySelector(`input[name="${m[1] === "c" ? "q" : "c"}${m[2]}"]:not([type=radio])`);
+    if (other && other.value !== e.target.value) other.value = e.target.value;
+  });
+
   // the option in the question and the bubble on the sheet are the same answer
   form.addEventListener("change", (e) => {
+    if (e.target.type !== "radio") return;
     const m = /^([cq])(\d+)$/.exec(e.target.name || "");
     if (!m) return;
     const other = form.querySelector(`input[name="${m[1] === "c" ? "q" : "c"}${m[2]}"][value="${e.target.value}"]`);

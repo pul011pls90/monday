@@ -50,7 +50,7 @@
             {% if boxed %}
             {# school algebra: each question in its own box, like the ORT comparison tables #}
             <div class="bb-box">
-              <div class="bb-box__head">{{ _("Выберите ответ") if item.answer_type == 'choice' else _("Запишите ответ в бланк") }}</div>
+              <div class="bb-box__head">{{ _("Выберите ответ") if item.answer_type == 'choice' else _("Запишите ответ") }}</div>
               {% if text %}<div class="bb-box__text math">{{ text }}</div>{% endif %}
               {% if item.image_path %}<div class="bb-box__fig">{{ ui.figure(item) }}</div>{% endif %}
               {% if item.material %}<div class="bb-box__fig">{{ ui.material(item) }}</div>{% endif %}
@@ -58,6 +58,11 @@
               <ol class="bb-box__opts bb-options">{% for opt in item.options %}
                 <li><label><input type="radio" name="c{{ i }}" value="{{ loop.index0 }}" {{ 'checked' if d and d.given == loop.index0|string }}><b>({{ L[loop.index0] }})</b> <span class="math">{{ opt }}</span></label></li>{% endfor %}
               </ol>
+              {% else %}
+              <div class="bb-box__answer">
+                <input class="input input--mono" name="c{{ i }}" value="{{ d.given if d else '' }}" autocomplete="off" inputmode="decimal"
+                       placeholder="{{ _('Ваш ответ') }}" aria-label="{{ _('Ответ на вопрос %(n)s', n=i + 1) }}">
+              </div>
               {% endif %}
             </div>
             {% else %}
