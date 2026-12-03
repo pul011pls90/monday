@@ -145,6 +145,10 @@ MASTER = [
             ("tangent", "Касательная к графику", UPPER, 1),
             ("extrema", "Экстремумы, наибольшее и наименьшее значение", UPPER, 1),
         ]),
+        ("s-integral", "Первообразная и интеграл", [
+            ("antiderivative", "Первообразная", UPPER, 1),
+            ("integral", "Интеграл и площадь фигуры", UPPER, 1),
+        ]),
         ("s-cv", "Комплексные числа и векторы", [
             ("complex", "Комплексные числа", ["SAT", "CSCA"], 1),
             ("vectors", "Векторы на плоскости", ["EGE", "ENT", "OGE", "CSCA"], 1),
@@ -275,6 +279,31 @@ def auto_tags(q):
 # --------------------------------------------------------------------------- building / upgrading the map
 
 
+def _master_codes():
+    return {b for b, _n, _s in MASTER} | {s for _b, _n, subs in MASTER for s, _sn, _k in subs} | \
+        {k for _b, _n, subs in MASTER for _s, _sn, skills in subs for k, *_ in skills}
+
+
+def _add_missing(by_code, branch, subs):
+    """Add subtopics and skills new in MASTER under a branch that already exists; leave the existing nodes as they are."""
+    from .models import ContentNode
+    for spos, (scode, sname, skills) in enumerate(subs):
+        sub = by_code.get(scode)
+        if sub is None:
+            sub = ContentNode(level="subtopic", code=scode, name=sname, position=spos, parent=branch, exams=[])
+            db.session.add(sub)
+            by_code[scode] = sub
+        for kpos, (code, name, exams, weight) in enumerate(skills):
+            if code in by_code:
+                continue
+            node = ContentNode(level="node", code=code, name=name, parent=sub, exams=list(exams),
+                               position=kpos, weight=weight)
+            db.session.add(node)
+            by_code[code] = node
+            sub.exams = sorted(set(sub.exams or []) | set(exams))
+            branch.exams = sorted(set(branch.exams or []) | set(exams))
+
+
 def ensure_taxonomy(force=False):
     """Create the master map, or move an older map onto it. Results and questions keep their skill ids.
 
@@ -285,11 +314,12 @@ def ensure_taxonomy(force=False):
     by_code = {n.code: n for n in ContentNode.query.filter(ContentNode.code.isnot(None)).all()}
     # same version: only branches added to MASTER since, so an admin's renames in the others stay as they are
     only_new = bool(meta and meta.value == TAXONOMY_VERSION and not force)
-    if only_new and all(b in by_code for b, _n, _s in MASTER):
+    if only_new and all(c in by_code for c in _master_codes()):
         return
     old_parents = {}  # old shared subtopic/topic id → new node, to carry teacher branches and works along
     for tpos, (bcode, bname, subs) in enumerate(MASTER):
         if only_new and bcode in by_code:
+            _add_missing(by_code, by_code[bcode], subs)
             continue
         branch = by_code.get(bcode)
         if branch is None:
@@ -329,8 +359,7 @@ def ensure_taxonomy(force=False):
         db.session.commit()
         return
     keep = {c for c in by_code}
-    master_codes = {b for b, _n, _s in MASTER} | {s for _b, _n, subs in MASTER for s, _sn, _k in subs} | \
-        {k for _b, _n, subs in MASTER for _s, _sn, skills in subs for k, *_ in skills}
+    master_codes = _master_codes()
     # teacher branches hanging under old shared subtopics → the matching new subtopic
     for n in ContentNode.query.filter(ContentNode.owner_id.isnot(None)).all():
         if n.parent_id in old_parents:

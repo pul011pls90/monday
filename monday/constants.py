@@ -50,7 +50,7 @@ OLYMPIAD_EXAM = "OLYMP"
 # University courses work the same way: not school exams, so they live in their own collections and bank option.
 UNIVERSITY_EXAM = "CALC1"
 # School courses by grade (textbook topic tests), also outside the exam tracks.
-SCHOOL_EXAMS = {"ALG8": _l("Алгебра 8")}
+SCHOOL_EXAMS = {"ALG8": _l("Алгебра 8"), "ALG10": _l("Алгебра 10–11")}
 COLLECTION_EXAMS = (OLYMPIAD_EXAM, UNIVERSITY_EXAM, *SCHOOL_EXAMS)   # bank options fed by their own tests, not by exam practice
 WORK_STATUSES = {"draft": _l("Черновик"), "pending": _l("На проверке"), "published": _l("Опубликовано"), "archived": _l("В архиве")}
 

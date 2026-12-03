@@ -61,7 +61,7 @@ def test_avatar_goes_to_supabase_and_opens_through_a_signed_link(monkeypatch):
 def test_pack_figures_come_from_the_repository(monkeypatch):
     from monday.models import Question
     with APP.app_context():
-        path = Question.query.filter(Question.image_path.like("packs/%")).first().image_path
+        path = Question.query.filter(Question.image_path.like("packs/%.png")).first().image_path
     c = login(client(), "student@monday.kg", "student123")
     for supabase in (False, True):
         if supabase:

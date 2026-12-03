@@ -622,6 +622,7 @@ def test_playwright_landing_interactive_challenge_and_csp(tmp_path):
                 "olymp": "rgb(124, 58, 237)",  # #7C3AED Royal Violet
                 "calc1": "rgb(219, 39, 119)",  # #DB2777 Berry Rose
                 "alg8": "rgb(22, 163, 74)",  # #16A34A Green (school)
+                "alg10": "rgb(101, 163, 13)",  # #65A30D Lime (school)
             }
             actual_colors = page.evaluate("""() => {
                 const res = {};
@@ -633,7 +634,7 @@ def test_playwright_landing_interactive_challenge_and_csp(tmp_path):
                 return res;
             }""")
             assert actual_colors == expected_badge_colors, f"Marquee badge colors mismatch: {actual_colors}"
-            assert len(set(actual_colors.values())) == 9
+            assert len(set(actual_colors.values())) == 10
 
             # Verify zero horizontal overflow, borderless transparent sticky header, centered hero H1, and non-clipped sky-band cards at 1440px, 1280px, 1024px, and 390px viewports
             assert page.locator(".mp-header__pill").count() == 0
