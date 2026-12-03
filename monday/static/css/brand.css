@@ -5801,18 +5801,19 @@ details.bank-meta > summary::-webkit-details-marker { display: none; }
 /* long expression lists scroll on their own before they squeeze the graph */
 .calc-pane .jxg-calc__list { max-height: 38vh; overflow-y: auto; }
 
-/* Bank sheet, school algebra: every question sits in a box with a header strip, like the ORT comparison tables */
-.bb-grid--boxed .ort-q__body { gap: 8px; }
-.bb-box { border: var(--bw, 1px) solid var(--line-strong); border-radius: 16px; overflow: hidden; background: var(--surface); }
-.bb-box__head { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 12px; padding: 7px 14px; text-align: center; }
-.bb-box__text { padding: 14px 16px; font-size: 17px; line-height: 1.5; text-align: center; }
-.bb-box__fig { padding: 0 14px 12px; }
-.bb-box__opts { list-style: none; margin: 0; padding: 10px 14px; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 6px 14px; border-top: 1px solid var(--line); font-size: 15px; }
+/* Bank sheet, school algebra: every question sits in a box with a header strip, like the ORT comparison tables.
+   Text and answers are left-aligned, answers one per line; boxes in a row are the same height, the spare room at the bottom. */
+.bb-grid--boxed .ort-q__body { display: flex; flex-direction: column; gap: 8px; }
+.bb-box { flex: 1; display: flex; flex-direction: column; border: var(--bw, 1px) solid var(--line-strong); border-radius: 16px;
+  overflow: hidden; background: var(--surface); }
+.bb-box__head { background: var(--accent-soft); color: var(--accent-ink); font-weight: 700; font-size: 12px; padding: 7px 16px; text-align: center; }
+.bb-box__text { padding: 14px 18px 4px; font-size: 17px; line-height: 1.5; text-align: left; }
+.bb-box__fig { padding: 8px 18px 0; }
+.bb-box__opts { list-style: none; margin: 0; padding: 10px 18px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 16px; }
 .bb-box__opts li { min-width: 0; }
+.bb-box__opts label { display: grid; grid-template-columns: 18px 28px minmax(0, 1fr); align-items: baseline; column-gap: 6px; line-height: 1.45; }
+.bb-box__opts input { align-self: center; }
+.bb-box__opts .math { min-width: 0; overflow-x: auto; overflow-y: hidden; }
 .ort-q.is-ok .bb-box { border-color: var(--ok, #16A34A); }
 .ort-q.is-bad .bb-box { border-color: var(--bad, #DC2626); }
-.bb-grid--boxed .ort-q__body { display: flex; flex-direction: column; }
-.bb-grid--boxed .bb-box { flex: 1; display: flex; flex-direction: column; }
-.bb-grid--boxed .bb-box__opts { margin-top: auto; }
-.bb-grid--boxed .bb-box__text { flex: 1; }
+.bb-grid.bb-grid--boxed .ort-q { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }  /* boxes line up whatever the number's width */
